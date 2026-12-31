@@ -1,0 +1,2592 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KonsinyasiMitra — Dapur Renyah Nusantara</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    html, body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @media print {
+      body {
+        background: #ffffff !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #app-shell {
+        padding: 0 !important;
+        background: #ffffff !important;
+        display: block !important;
+        min-height: auto !important;
+      }
+      #phone-frame {
+        width: 100% !important;
+        height: auto !important;
+        max-width: 100% !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        overflow: visible !important;
+        position: static !important;
+        background: #ffffff !important;
+      }
+      #phone-scroll {
+        overflow: visible !important;
+        height: auto !important;
+        padding-bottom: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-[#E2E8F0] text-[#1E293B] antialiased">
+  <div id="app-shell" class="min-h-screen w-full bg-[#E2E8F0] md:flex md:items-center md:justify-center md:gap-6 md:p-6">
+    <!-- Panel Kontrol Presentasi (Di Luar Bingkai HP pada Desktop) -->
+    <aside id="presentation-panel" class="no-print hidden md:block md:w-72 shrink-0"></aside>
+
+    <!-- Bingkai Smartphone 390 x 844 px (Full-screen pada layar HP asli) -->
+    <main id="phone-frame" class="relative mx-auto flex h-screen w-full flex-col overflow-hidden bg-[#F8FAFC] sm:h-[844px] sm:w-[390px] sm:rounded-[38px] sm:border-[8px] sm:border-slate-900 sm:shadow-2xl"></main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var MITRA_DEMO_ID = 'm1';
+      var BULAN_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      var INITIAL_BUSINESS_PROFILE = {
+        name: 'Dapur Renyah Nusantara',
+        ownerName: 'Raka Pratama',
+        email: 'raka@dapurrenyah.id',
+        bankAccount: 'BCA 8820194821 a.n. Raka Pratama'
+      };
+
+      function createInitialData() {
+        return {
+          businessProfile: Object.assign({}, INITIAL_BUSINESS_PROFILE),
+          mitras: [
+            {
+              id: 'm1',
+              name: 'Toko Oleh-Oleh Maju',
+              contact: '0812-3456-7890',
+              address: 'Jl. Merdeka No. 18, Bandung',
+              commissionRate: 15
+            },
+            {
+              id: 'm2',
+              name: 'Warkop & Snack Berkah',
+              contact: '0813-9876-5432',
+              address: 'Jl. Diponegoro No. 45, Bandung',
+              commissionRate: 10
+            }
+          ],
+          products: [
+            {
+              id: 'p1',
+              mitraId: 'm1',
+              name: 'Keripik Singkong Balado 200g',
+              hargaSatuan: 20000,
+              stokTitip: 120,
+              tanggalTitip: '2026-10-01'
+            },
+            {
+              id: 'p2',
+              mitraId: 'm1',
+              name: 'Keripik Pisang Cokelat 200g',
+              hargaSatuan: 25000,
+              stokTitip: 100,
+              tanggalTitip: '2026-10-01'
+            },
+            {
+              id: 'p3',
+              mitraId: 'm1',
+              name: 'Basreng Pedas Daun Jeruk 150g',
+              hargaSatuan: 18000,
+              stokTitip: 100,
+              tanggalTitip: '2026-10-01'
+            },
+            {
+              id: 'p4',
+              mitraId: 'm2',
+              name: 'Makaroni Bantet Pedas 150g',
+              hargaSatuan: 15000,
+              stokTitip: 80,
+              tanggalTitip: '2026-12-01'
+            },
+            {
+              id: 'p5',
+              mitraId: 'm2',
+              name: 'Kacang Bawang Gurih 250g',
+              hargaSatuan: 30000,
+              stokTitip: 50,
+              tanggalTitip: '2026-12-01'
+            }
+          ],
+          returs: [
+            {
+              id: 'r1',
+              productId: 'p1',
+              mitraId: 'm1',
+              qty: 5,
+              tanggal: '2026-11-26',
+              alasan: 'Kemasan rusak'
+            },
+            {
+              id: 'r2',
+              productId: 'p2',
+              mitraId: 'm1',
+              qty: 6,
+              tanggal: '2026-11-27',
+              alasan: 'Kemasan penyok'
+            },
+            {
+              id: 'r3',
+              productId: 'p5',
+              mitraId: 'm2',
+              qty: 4,
+              tanggal: '2026-12-15',
+              alasan: 'Kemasan sobek'
+            }
+          ],
+          transactions: [
+            { id: 't1', mitraId: 'm1', productId: 'p1', tanggal: '2026-10-08', qty: 15, hargaSatuanSnapshot: 20000, tarifKomisiSnapshot: 15 },
+            { id: 't2', mitraId: 'm1', productId: 'p3', tanggal: '2026-10-19', qty: 20, hargaSatuanSnapshot: 18000, tarifKomisiSnapshot: 15 },
+            { id: 't3', mitraId: 'm1', productId: 'p1', tanggal: '2026-11-05', qty: 10, hargaSatuanSnapshot: 20000, tarifKomisiSnapshot: 15 },
+            { id: 't4', mitraId: 'm1', productId: 'p2', tanggal: '2026-11-10', qty: 12, hargaSatuanSnapshot: 25000, tarifKomisiSnapshot: 15 },
+            { id: 't5', mitraId: 'm1', productId: 'p3', tanggal: '2026-11-14', qty: 15, hargaSatuanSnapshot: 18000, tarifKomisiSnapshot: 15 },
+            { id: 't6', mitraId: 'm1', productId: 'p1', tanggal: '2026-11-18', qty: 10, hargaSatuanSnapshot: 20000, tarifKomisiSnapshot: 15 },
+            { id: 't7', mitraId: 'm1', productId: 'p2', tanggal: '2026-11-21', qty: 12, hargaSatuanSnapshot: 25000, tarifKomisiSnapshot: 15 },
+            { id: 't8', mitraId: 'm1', productId: 'p3', tanggal: '2026-11-25', qty: 15, hargaSatuanSnapshot: 18000, tarifKomisiSnapshot: 15 },
+            { id: 't9', mitraId: 'm2', productId: 'p4', tanggal: '2026-12-04', qty: 20, hargaSatuanSnapshot: 15000, tarifKomisiSnapshot: 10 },
+            { id: 't10', mitraId: 'm2', productId: 'p5', tanggal: '2026-12-12', qty: 10, hargaSatuanSnapshot: 30000, tarifKomisiSnapshot: 10 }
+          ],
+          periods: [
+            { id: 'per1', mitraId: 'm1', label: 'Okt 2026', startDate: '2026-10-01', endDate: '2026-10-31', status: 'LUNAS' },
+            { id: 'per2', mitraId: 'm1', label: 'Nov 2026', startDate: '2026-11-01', endDate: '2026-11-30', status: 'FINAL' },
+            { id: 'per3', mitraId: 'm2', label: 'Des 2026', startDate: '2026-12-01', endDate: '2026-12-19', status: 'DRAF' }
+          ],
+          payments: [
+            { id: 'pay1', periodId: 'per1', tanggal: '2026-11-03', amount: 561000, note: 'Transfer BCA - Pelunasan Okt 2026' },
+            { id: 'pay2', periodId: 'per2', tanggal: '2026-12-02', amount: 654500, note: 'Transfer BCA - Tahap 1 (50%)' }
+          ]
+        };
+      }
+
+      function createEmptyData() {
+        return {
+          businessProfile: Object.assign({}, INITIAL_BUSINESS_PROFILE),
+          mitras: [],
+          products: [],
+          returs: [],
+          transactions: [],
+          periods: [],
+          payments: []
+        };
+      }
+
+      var state = {
+        data: createInitialData(),
+        role: 'owner',
+        screen: 'P-01',
+        selectedMitraId: null,
+        selectedPeriodId: null,
+        prevScreenBeforePrint: 'P-09',
+        mitraSearch: '',
+        stokChip: 'Semua',
+        tagihanChip: 'Semua',
+        advancedFilter: { mitraId: 'ALL', status: 'ALL', startDate: '', endDate: '' },
+        activeSheet: null,
+        confirmCancelReturId: null,
+        sheetError: '',
+        loginError: '',
+        showPassword: false,
+        toast: null
+      };
+
+      var splashTimer = null;
+      var toastTimer = null;
+
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatRupiah(amount) {
+        var num = Math.round(Number(amount) || 0);
+        return 'Rp ' + num.toLocaleString('id-ID');
+      }
+
+      function formatDate(dateStr) {
+        if (!dateStr) return '-';
+        var parts = dateStr.split('-');
+        if (parts.length !== 3) return dateStr;
+        var mIdx = parseInt(parts[1], 10) - 1;
+        return parts[2] + ' ' + (BULAN_ID[mIdx] || parts[1]) + ' ' + parts[0];
+      }
+
+      function formatPeriodAutoLabel(startDate, endDate) {
+        if (!startDate || !endDate) return 'Periode Baru';
+        var s = startDate.split('-');
+        var e = endDate.split('-');
+        if (s[0] === e[0] && s[1] === e[1]) {
+          return (BULAN_ID[parseInt(s[1], 10) - 1] || s[1]) + ' ' + s[0];
+        }
+        return formatDate(startDate) + ' – ' + formatDate(endDate);
+      }
+
+      function getInitials(name) {
+        if (!name) return 'KM';
+        return name
+          .split(' ')
+          .filter(Boolean)
+          .slice(0, 2)
+          .map(function (w) { return w[0].toUpperCase(); })
+          .join('');
+      }
+
+      function getMonogram(name) {
+        if (!name) return 'DRN';
+        var letters = name
+          .split(' ')
+          .filter(Boolean)
+          .slice(0, 3)
+          .map(function (w) { return w[0].toUpperCase(); })
+          .join('');
+        return letters || 'DRN';
+      }
+
+      function generateId(prefix) {
+        return prefix + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      }
+
+      function showToast(message, tone) {
+        state.toast = { message: message, tone: tone || 'success' };
+        if (toastTimer) clearTimeout(toastTimer);
+        render();
+        toastTimer = setTimeout(function () {
+          state.toast = null;
+          renderToastOnly();
+        }, 2600);
+      }
+
+      function renderToastOnly() {
+        var el = document.getElementById('toast-container');
+        if (el) el.innerHTML = '';
+      }
+
+      function scheduleSplashIfNeeded() {
+        if (splashTimer) {
+          clearTimeout(splashTimer);
+          splashTimer = null;
+        }
+        if (state.screen === 'P-01') {
+          splashTimer = setTimeout(function () {
+            if (state.screen === 'P-01') {
+              state.screen = 'P-02';
+              render();
+            }
+          }, 1200);
+        }
+      }
+
+      function getVisibleMitras() {
+        if (state.role === 'mitra') {
+          return state.data.mitras.filter(function (m) { return m.id === MITRA_DEMO_ID; });
+        }
+        return state.data.mitras;
+      }
+
+      function getVisibleProducts() {
+        if (state.role === 'mitra') {
+          return state.data.products.filter(function (p) { return p.mitraId === MITRA_DEMO_ID; });
+        }
+        return state.data.products;
+      }
+
+      function getVisibleTransactions() {
+        if (state.role === 'mitra') {
+          return state.data.transactions.filter(function (t) { return t.mitraId === MITRA_DEMO_ID; });
+        }
+        return state.data.transactions;
+      }
+
+      function getVisibleReturs() {
+        if (state.role === 'mitra') {
+          return state.data.returs.filter(function (r) { return r.mitraId === MITRA_DEMO_ID; });
+        }
+        return state.data.returs;
+      }
+
+      function getVisiblePeriods() {
+        if (state.role === 'mitra') {
+          return state.data.periods.filter(function (p) { return p.mitraId === MITRA_DEMO_ID; });
+        }
+        return state.data.periods;
+      }
+
+      function getProductStats(productId) {
+        var product = state.data.products.find(function (p) { return p.id === productId; });
+        if (!product) return { titip: 0, terjual: 0, retur: 0, sisa: 0 };
+        var terjual = state.data.transactions
+          .filter(function (t) { return t.productId === productId; })
+          .reduce(function (sum, t) { return sum + t.qty; }, 0);
+        var retur = state.data.returs
+          .filter(function (r) { return r.productId === productId; })
+          .reduce(function (sum, r) { return sum + r.qty; }, 0);
+        var sisa = Math.max(0, product.stokTitip - terjual - retur);
+        return { titip: product.stokTitip, terjual: terjual, retur: retur, sisa: sisa };
+      }
+
+      function getPeriodSummary(period) {
+        var txs = state.data.transactions
+          .filter(function (t) {
+            return t.mitraId === period.mitraId && t.tanggal >= period.startDate && t.tanggal <= period.endDate;
+          })
+          .sort(function (a, b) { return a.tanggal.localeCompare(b.tanggal); });
+
+        var penjualanKotor = txs.reduce(function (sum, t) {
+          return sum + t.qty * t.hargaSatuanSnapshot;
+        }, 0);
+        var komisiMitra = txs.reduce(function (sum, t) {
+          return sum + Math.round((t.qty * t.hargaSatuanSnapshot * t.tarifKomisiSnapshot) / 100);
+        }, 0);
+        var tagihanBersih = penjualanKotor - komisiMitra;
+
+        var periodPayments = state.data.payments
+          .filter(function (pay) { return pay.periodId === period.id; })
+          .sort(function (a, b) { return a.tanggal.localeCompare(b.tanggal); });
+        var totalDibayar = periodPayments.reduce(function (sum, p) { return sum + p.amount; }, 0);
+        var sisaTagihan = Math.max(0, tagihanBersih - totalDibayar);
+        var paidPercent = tagihanBersih > 0 ? (totalDibayar / tagihanBersih) * 100 : 0;
+
+        return {
+          txs: txs,
+          penjualanKotor: penjualanKotor,
+          komisiMitra: komisiMitra,
+          tagihanBersih: tagihanBersih,
+          periodPayments: periodPayments,
+          totalDibayar: totalDibayar,
+          sisaTagihan: sisaTagihan,
+          paidPercent: paidPercent
+        };
+      }
+
+      function getKpis() {
+        var vProds = getVisibleProducts();
+        var vMitras = getVisibleMitras();
+        var vTxs = getVisibleTransactions();
+        var vPeriods = getVisiblePeriods();
+
+        var stokAktif = vProds.reduce(function (sum, p) { return sum + getProductStats(p.id).sisa; }, 0);
+        var mitraWithStockCount = vMitras.filter(function (m) {
+          return vProds.some(function (p) { return p.mitraId === m.id && getProductStats(p.id).sisa > 0; });
+        }).length;
+
+        var penjualanKotor = vTxs.reduce(function (sum, t) { return sum + t.qty * t.hargaSatuanSnapshot; }, 0);
+        var komisiMitra = vTxs.reduce(function (sum, t) {
+          return sum + Math.round((t.qty * t.hargaSatuanSnapshot * t.tarifKomisiSnapshot) / 100);
+        }, 0);
+
+        var finalPeriods = vPeriods.filter(function (p) { return p.status === 'FINAL'; });
+        var sisaTagihanFinal = finalPeriods.reduce(function (sum, p) {
+          return sum + getPeriodSummary(p).sisaTagihan;
+        }, 0);
+
+        return {
+          stokAktif: stokAktif,
+          mitraAktifCount: mitraWithStockCount || vMitras.length,
+          penjualanKotor: penjualanKotor,
+          komisiMitra: komisiMitra,
+          sisaTagihanFinal: sisaTagihanFinal,
+          finalPeriodsCount: finalPeriods.length
+        };
+      }
+
+      function getRecentActivities() {
+        var items = [];
+        var vProds = getVisibleProducts();
+        var vTxs = getVisibleTransactions();
+        var vReturs = getVisibleReturs();
+        var vPeriods = getVisiblePeriods();
+
+        vProds.forEach(function (p) {
+          var m = state.data.mitras.find(function (x) { return x.id === p.mitraId; });
+          items.push({
+            date: p.tanggalTitip,
+            type: 'TITIP',
+            title: 'Titip ' + p.name,
+            partnerName: m ? m.name : '-',
+            detailText: p.stokTitip + ' bungkus × ' + formatRupiah(p.hargaSatuan),
+            amountText: p.stokTitip + ' bks',
+            badgeColor: 'bg-teal-50 text-[#0F766E]'
+          });
+        });
+
+        vTxs.forEach(function (t) {
+          var p = state.data.products.find(function (x) { return x.id === t.productId; });
+          var m = state.data.mitras.find(function (x) { return x.id === t.mitraId; });
+          items.push({
+            date: t.tanggal,
+            type: 'JUAL',
+            title: 'Penjualan ' + (p ? p.name : 'Produk'),
+            partnerName: m ? m.name : '-',
+            detailText: t.qty + ' bungkus × ' + formatRupiah(t.hargaSatuanSnapshot),
+            amountText: formatRupiah(t.qty * t.hargaSatuanSnapshot),
+            badgeColor: 'bg-emerald-50 text-[#047857]'
+          });
+        });
+
+        vReturs.forEach(function (r) {
+          var p = state.data.products.find(function (x) { return x.id === r.productId; });
+          var m = state.data.mitras.find(function (x) { return x.id === r.mitraId; });
+          items.push({
+            date: r.tanggal,
+            type: 'RETUR',
+            title: 'Retur ' + (p ? p.name : 'Produk'),
+            partnerName: m ? m.name : '-',
+            detailText: r.alasan ? r.alasan : 'Pengembalian barang',
+            amountText: '-' + r.qty + ' bks',
+            badgeColor: 'bg-rose-50 text-[#BE123C]'
+          });
+        });
+
+        var periodIdSet = {};
+        vPeriods.forEach(function (p) { periodIdSet[p.id] = true; });
+        state.data.payments.forEach(function (pay) {
+          if (!periodIdSet[pay.periodId]) return;
+          var per = state.data.periods.find(function (x) { return x.id === pay.periodId; });
+          var m = per ? state.data.mitras.find(function (x) { return x.id === per.mitraId; }) : null;
+          items.push({
+            date: pay.tanggal,
+            type: 'BAYAR',
+            title: 'Setoran ' + (per ? per.label : 'Periode'),
+            partnerName: m ? m.name : '-',
+            detailText: pay.note || 'Pembayaran tagihan',
+            amountText: formatRupiah(pay.amount),
+            badgeColor: 'bg-sky-50 text-[#0369A1]'
+          });
+        });
+
+        items.sort(function (a, b) { return b.date.localeCompare(a.date); });
+        return items.slice(0, 8);
+      }
+
+      function checkLockedPeriodForDate(mitraId, dateStr) {
+        return state.data.periods.find(function (p) {
+          return (
+            p.mitraId === mitraId &&
+            (p.status === 'FINAL' || p.status === 'LUNAS') &&
+            dateStr >= p.startDate &&
+            dateStr <= p.endDate
+          );
+        });
+      }
+
+      function renderStatusBadge(status) {
+        if (status === 'DRAF') {
+          return '<span class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700 ring-1 ring-amber-200/70">DRAF</span>';
+        }
+        if (status === 'FINAL') {
+          return '<span class="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2.5 py-0.5 text-[11px] font-semibold text-sky-700 ring-1 ring-sky-200/70"><i data-lucide="lock" class="h-3 w-3"></i>FINAL</span>';
+        }
+        return '<span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-[#047857] ring-1 ring-emerald-200/70"><i data-lucide="check" class="h-3 w-3"></i>LUNAS</span>';
+      }
+
+      function renderProgressBar(status, paidPercent) {
+        if (status === 'DRAF') return '';
+        var pct = status === 'LUNAS' ? 100 : Math.min(100, Math.max(0, Math.round(paidPercent)));
+        var fillColor = status === 'LUNAS' ? 'bg-[#00B894]' : 'bg-[#0284C7]';
+        return (
+          '<div class="mt-2.5">' +
+            '<div class="mb-1 flex items-center justify-between text-[11px] font-medium text-[#64748B]">' +
+              '<span>Progres Pelunasan</span>' +
+              '<span class="tabular-nums font-semibold text-[#1E293B]">' + pct + '%</span>' +
+            '</div>' +
+            '<div class="h-2 w-full overflow-hidden rounded-full bg-slate-200">' +
+              '<div class="h-full rounded-full transition-all duration-500 ' + fillColor + '" style="width:' + pct + '%"></div>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      function renderErrorBanner(msg) {
+        if (!msg) return '';
+        return (
+          '<div class="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-medium text-rose-700">' +
+            '<i data-lucide="alert-circle" class="h-4 w-4 shrink-0"></i>' +
+            '<span>' + escapeHtml(msg) + '</span>' +
+          '</div>'
+        );
+      }
+
+      function renderPresentationPanel() {
+        var panel = document.getElementById('presentation-panel');
+        if (!panel) return;
+        var isOwner = state.role === 'owner';
+        panel.innerHTML =
+          '<div class="rounded-2xl border border-slate-300/80 bg-white/95 p-4 shadow-sm">' +
+            '<div class="mb-3 flex items-center justify-between border-b border-slate-100 pb-2.5">' +
+              '<div>' +
+                '<p class="text-[11px] font-bold uppercase tracking-wider text-[#00A884]">Kontrol Presentasi</p>' +
+                '<p class="text-xs text-[#64748B]">KonsinyasiMitra Prototype</p>' +
+              '</div>' +
+              '<span class="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700 tabular-nums">' + escapeHtml(state.screen) + '</span>' +
+            '</div>' +
+            '<div class="space-y-2">' +
+              '<button type="button" onclick="KM.resetDemo()" class="flex w-full items-center justify-center gap-2 rounded-xl bg-[#00A884] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#008F70]">' +
+                '<i data-lucide="rotate-ccw" class="h-3.5 w-3.5"></i>Reset Data Demo' +
+              '</button>' +
+              '<button type="button" onclick="KM.loadEmptyState()" class="flex w-full items-center justify-center gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs font-semibold text-[#1E293B] transition hover:bg-slate-100">' +
+                '<i data-lucide="package" class="h-3.5 w-3.5 text-[#64748B]"></i>Muat Empty State' +
+              '</button>' +
+              '<div class="pt-1">' +
+                '<p class="mb-1.5 text-[11px] font-semibold text-[#64748B]">Switch Peran (Isolasi Data)</p>' +
+                '<div class="grid grid-cols-2 gap-1.5 rounded-xl bg-slate-100 p-1">' +
+                  '<button type="button" onclick="KM.switchRole(\'owner\')" class="rounded-lg px-2 py-1.5 text-[11px] font-semibold transition ' + (isOwner ? 'bg-white text-[#00A884] shadow-sm' : 'text-[#64748B] hover:text-[#1E293B]') + '">Pemilik</button>' +
+                  '<button type="button" onclick="KM.switchRole(\'mitra\')" class="rounded-lg px-2 py-1.5 text-[11px] font-semibold transition ' + (!isOwner ? 'bg-white text-[#047857] shadow-sm' : 'text-[#64748B] hover:text-[#1E293B]') + '">Mitra (Maju)</button>' +
+                '</div>' +
+              '</div>' +
+              '<div class="pt-1">' +
+                '<p class="mb-1.5 text-[11px] font-semibold text-[#64748B]">Pintasan Layar</p>' +
+                '<div class="grid grid-cols-3 gap-1.5">' +
+                  '<button type="button" onclick="KM.shortcut(\'P-01\')" class="rounded-lg border border-[#E2E8F0] bg-white px-2 py-1.5 text-[11px] font-medium text-[#1E293B] hover:bg-slate-50">Splash</button>' +
+                  '<button type="button" onclick="KM.shortcut(\'P-02\')" class="rounded-lg border border-[#E2E8F0] bg-white px-2 py-1.5 text-[11px] font-medium text-[#1E293B] hover:bg-slate-50">Login</button>' +
+                  '<button type="button" onclick="KM.shortcut(\'P-03\')" class="rounded-lg border border-[#E2E8F0] bg-white px-2 py-1.5 text-[11px] font-medium text-[#1E293B] hover:bg-slate-50">Beranda</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="mt-3 rounded-xl bg-[#F8FAFC] p-2.5 text-[11px] leading-relaxed text-[#64748B]">' +
+              '<span class="font-semibold text-[#1E293B]">Status Aktif:</span> ' +
+              (isOwner ? 'Pemilik Usaha — Dapur Renyah Nusantara (2 Mitra)' : 'Mitra • Lihat Saja — Toko Oleh-Oleh Maju') +
+            '</div>' +
+          '</div>';
+      }
+
+      function renderHeader() {
+        var isMitra = state.role === 'mitra';
+        var mitraDemo = state.data.mitras.find(function (m) { return m.id === MITRA_DEMO_ID; });
+        var title = isMitra ? (mitraDemo ? mitraDemo.name : 'Toko Oleh-Oleh Maju') : state.data.businessProfile.name;
+        var initials = isMitra
+          ? getInitials(mitraDemo ? mitraDemo.name : 'TM')
+          : getMonogram(state.data.businessProfile.name);
+
+        return (
+          '<header class="sticky top-0 z-20 flex shrink-0 items-center justify-between border-b border-[#E2E8F0] bg-white px-4 py-3">' +
+            '<div class="min-w-0 flex-1 pr-2">' +
+              '<h1 class="truncate text-[15px] font-bold tracking-tight text-[#1E293B]">' + escapeHtml(title) + '</h1>' +
+              '<div class="mt-0.5 flex items-center gap-1.5">' +
+                (isMitra
+                  ? '<span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-[#047857]">Mitra • Lihat Saja</span>'
+                  : '<span class="inline-flex items-center gap-1 rounded-full bg-[#E6F8F3] px-2 py-0.5 text-[10px] font-semibold text-[#00A884]">Pemilik Usaha</span>') +
+              '</div>' +
+            '</div>' +
+            '<button type="button" onclick="KM.goScreen(\'P-11\')" title="Profil & Usaha" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#B2ECE0] bg-[#E6F8F3] text-[11px] font-bold tracking-tight text-[#00A884] transition hover:bg-[#00A884] hover:text-white">' +
+              escapeHtml(initials) +
+            '</button>' +
+          '</header>'
+        );
+      }
+
+      function renderSplash() {
+        return (
+          '<div onclick="KM.goScreen(\'P-02\')" class="flex h-full cursor-pointer flex-col items-center justify-between bg-gradient-to-br from-[#00A884] via-[#00B894] to-[#10B981] px-8 py-14 text-center text-white">' +
+            '<div></div>' +
+            '<div class="flex flex-col items-center">' +
+              '<div class="mb-5 flex h-20 w-20 items-center justify-center rounded-3xl bg-white/20 shadow-lg ring-1 ring-white/30">' +
+                '<i data-lucide="package" class="h-10 w-10 text-white"></i>' +
+              '</div>' +
+              '<h1 class="text-2xl font-bold tracking-tight">KonsinyasiMitra</h1>' +
+              '<p class="mt-2 max-w-[240px] text-sm leading-relaxed text-emerald-50/95">Kelola Titipan Camilan &amp; Tagihan Mitra</p>' +
+            '</div>' +
+            '<div class="flex flex-col items-center gap-2">' +
+              '<div class="h-1 w-24 overflow-hidden rounded-full bg-white/25">' +
+                '<div class="h-full w-2/3 animate-pulse rounded-full bg-white"></div>' +
+              '</div>' +
+              '<span class="text-[11px] text-emerald-50/85">Ketuk layar untuk melanjutkan</span>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      function renderLogin() {
+        return (
+          '<div class="no-scrollbar flex h-full flex-col justify-between overflow-y-auto bg-[#F8FAFC] px-6 py-10">' +
+            '<div>' +
+              '<div class="mb-6 flex items-center gap-3">' +
+                '<div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#00A884] text-white shadow-sm">' +
+                  '<i data-lucide="package" class="h-6 w-6"></i>' +
+                '</div>' +
+                '<div>' +
+                  '<h1 class="text-lg font-bold text-[#1E293B]">KonsinyasiMitra</h1>' +
+                  '<p class="text-xs text-[#64748B]">Dapur Renyah Nusantara</p>' +
+                '</div>' +
+              '</div>' +
+              '<div class="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-sm">' +
+                '<h2 class="text-lg font-bold text-[#1E293B]">Masuk ke Akun</h2>' +
+                '<p class="mt-1 text-xs leading-relaxed text-[#64748B]">Pantau titipan camilan, penjualan periodik, dan pelunasan mitra dalam satu layar.</p>' +
+                '<div class="mt-3">' + renderErrorBanner(state.loginError) + '</div>' +
+                '<form onsubmit="KM.submitLogin(event)" class="mt-4 space-y-3.5">' +
+                  '<div>' +
+                    '<label class="mb-1 block text-xs font-semibold text-[#1E293B]">Email</label>' +
+                    '<input id="login-email" type="email" placeholder="nama@dapurrenyah.id" class="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-xs text-[#1E293B] outline-none focus:border-[#00A884] focus:bg-white" />' +
+                  '</div>' +
+                  '<div>' +
+                    '<label class="mb-1 block text-xs font-semibold text-[#1E293B]">Kata Sandi</label>' +
+                    '<div class="relative">' +
+                      '<input id="login-password" type="' + (state.showPassword ? 'text' : 'password') + '" placeholder="Masukkan kata sandi" class="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] py-2.5 pl-3.5 pr-10 text-xs text-[#1E293B] outline-none focus:border-[#00A884] focus:bg-white" />' +
+                      '<button type="button" onclick="KM.togglePassword()" class="absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#1E293B]">' +
+                        '<i data-lucide="' + (state.showPassword ? 'eye-off' : 'eye') + '" class="h-4 w-4"></i>' +
+                      '</button>' +
+                    '</div>' +
+                  '</div>' +
+                  '<button type="submit" class="w-full rounded-xl bg-[#00A884] py-3 text-xs font-bold text-white shadow-sm transition hover:bg-[#008F70]">Masuk</button>' +
+                '</form>' +
+              '</div>' +
+            '</div>' +
+            '<div class="mt-5 rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-sm">' +
+              '<p class="text-[11px] font-bold uppercase tracking-wider text-[#00A884]">Akun Demo Cepat (1-Klik)</p>' +
+              '<p class="mt-0.5 text-[11px] text-[#64748B]">Pilih peran untuk mencoba fitur penuh atau isolasi data mitra:</p>' +
+              '<div class="mt-3 grid grid-cols-2 gap-2.5">' +
+                '<button type="button" onclick="KM.demoLogin(\'owner\')" class="group flex flex-col items-start rounded-xl border border-[#B2ECE0] bg-[#E6F8F3] p-3 text-left transition hover:bg-[#00A884] hover:text-white">' +
+                  '<span class="text-xs font-bold text-[#008F70] group-hover:text-white">Pemilik</span>' +
+                  '<span class="mt-0.5 text-[10px] text-[#64748B] group-hover:text-emerald-50">Raka Pratama • Penuh</span>' +
+                '</button>' +
+                '<button type="button" onclick="KM.demoLogin(\'mitra\')" class="group flex flex-col items-start rounded-xl border border-sky-200 bg-sky-50 p-3 text-left transition hover:bg-sky-600 hover:text-white">' +
+                  '<span class="text-xs font-bold text-sky-700 group-hover:text-white">Mitra</span>' +
+                  '<span class="mt-0.5 text-[10px] text-sky-700/80 group-hover:text-sky-50">Oleh-Oleh Maju • Lihat Saja</span>' +
+                '</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      // Bar Atas Beranda (P-03) — Diam di atas & gradasi horizontal menyatu dengan area saldo di bawahnya
+      function renderHomeHeader() {
+        var isMitra = state.role === 'mitra';
+        var mitraDemo = state.data.mitras.find(function (m) { return m.id === MITRA_DEMO_ID; });
+        var headerTitle = isMitra ? (mitraDemo ? mitraDemo.name : 'Toko Oleh-Oleh Maju') : state.data.businessProfile.name;
+        var subName = isMitra ? 'Mitra • Lihat Saja' : state.data.businessProfile.ownerName;
+
+        return (
+          '<header id="home-top-bar" class="relative z-20 mb-[-1px] shrink-0 bg-gradient-to-r from-[#00A884] to-[#00C29A] px-4 pb-3 pt-4 text-white transition-shadow duration-200">' +
+            '<div class="flex items-center justify-between gap-2">' +
+              '<div class="flex min-w-0 items-center gap-2.5">' +
+                '<div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-[#00A884] shadow-sm">' +
+                  '<i data-lucide="store" class="h-5 w-5"></i>' +
+                '</div>' +
+                '<div class="min-w-0">' +
+                  '<h1 class="truncate text-[14px] font-bold leading-tight text-white">' + escapeHtml(headerTitle) + '</h1>' +
+                  '<p class="truncate text-[11px] text-emerald-50/90">' + escapeHtml(subName) + '</p>' +
+                '</div>' +
+              '</div>' +
+              '<button type="button" onclick="KM.goScreen(\'P-11\')" title="Profil & Usaha" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#00A884] shadow-sm transition hover:bg-emerald-50">' +
+                '<i data-lucide="user" class="h-4 w-4"></i>' +
+              '</button>' +
+            '</div>' +
+          '</header>'
+        );
+      }
+
+      // Beranda (P-03) — Terinspirasi tata letak majoo Lite (Bar Atas Diam + 2 Saldo + Kartu Aksi Putih Melayang + Laporan Putih Bersih)
+      function renderHome() {
+        var kpis = getKpis();
+        var vProds = getVisibleProducts();
+        var vTxs = getVisibleTransactions();
+        var acts = getRecentActivities();
+        var isOwner = state.role === 'owner';
+
+        // 1. Area Saldo Hijau Tosca (gradasi horizontal identik dengan bar atas agar menyatu tanpa garis sambungan)
+        var topGreenBanner =
+          '<div class="bg-gradient-to-r from-[#00A884] to-[#00C29A] px-4 pb-16 pt-[9px] text-white">' +
+            // 2 Kolom Angka Saldo Utama sejajar di area hijau (mirip Saldo QRIS & Saldo Toko Online di majoo Lite)
+            '<div class="grid grid-cols-2 gap-3 px-0.5">' +
+              '<div>' +
+                '<p class="flex items-center gap-1 text-[11px] font-medium text-emerald-50/95">Tagihan Final <i data-lucide="chevron-right" class="h-3 w-3 opacity-80"></i></p>' +
+                '<p class="mt-0.5 text-[16px] font-bold tracking-tight text-white tabular-nums">' + formatRupiah(kpis.sisaTagihanFinal) + '</p>' +
+              '</div>' +
+              '<div>' +
+                '<p class="flex items-center gap-1 text-[11px] font-medium text-emerald-50/95">Total Penjualan <i data-lucide="chevron-right" class="h-3 w-3 opacity-80"></i></p>' +
+                '<p class="mt-0.5 text-[16px] font-bold tracking-tight text-white tabular-nums">' + formatRupiah(kpis.penjualanKotor) + '</p>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+
+        // 2. Kartu Putih Melayang (Menumpang di batas hijau & putih) ala majoo Lite
+        var floatingActionCard = isOwner
+          ? '<div class="-mt-11 px-4">' +
+              '<div class="rounded-2xl border border-[#E2E8F0] bg-white p-3.5 shadow-[0_6px_20px_rgba(15,23,42,0.06)]">' +
+                '<div class="grid grid-cols-4 gap-1.5 text-center">' +
+                  '<button type="button" onclick="KM.quickTitip()" class="group flex flex-col items-center gap-1.5 rounded-xl py-1.5 transition hover:bg-[#F8FAFC]">' +
+                    '<div class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E6F8F3] text-[#00A884] transition group-hover:bg-[#00A884] group-hover:text-white">' +
+                      '<i data-lucide="package-plus" class="h-5 w-5"></i>' +
+                    '</div>' +
+                    '<span class="text-[11px] font-medium leading-tight text-[#334155]">Titip<br/>Barang</span>' +
+                  '</button>' +
+                  '<button type="button" onclick="KM.openSheet(\'O-03\')" class="group flex flex-col items-center gap-1.5 rounded-xl py-1.5 transition hover:bg-[#F8FAFC]">' +
+                    '<div class="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-[#0284C7] transition group-hover:bg-[#0284C7] group-hover:text-white">' +
+                      '<i data-lucide="shopping-bag" class="h-5 w-5"></i>' +
+                    '</div>' +
+                    '<span class="text-[11px] font-medium leading-tight text-[#334155]">Tambah<br/>Penjualan</span>' +
+                  '</button>' +
+                  '<button type="button" onclick="KM.openSheet(\'O-04\')" class="group flex flex-col items-center gap-1.5 rounded-xl py-1.5 transition hover:bg-[#F8FAFC]">' +
+                    '<div class="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-[#D97706] transition group-hover:bg-[#D97706] group-hover:text-white">' +
+                      '<i data-lucide="calendar-plus" class="h-5 w-5"></i>' +
+                    '</div>' +
+                    '<span class="text-[11px] font-medium leading-tight text-[#334155]">Buat<br/>Periode</span>' +
+                  '</button>' +
+                  '<button type="button" onclick="KM.goScreen(\'P-07\')" class="group flex flex-col items-center gap-1.5 rounded-xl py-1.5 transition hover:bg-[#F8FAFC]">' +
+                    '<div class="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-[#475569] transition group-hover:bg-slate-700 group-hover:text-white">' +
+                      '<i data-lucide="layout-grid" class="h-5 w-5"></i>' +
+                    '</div>' +
+                    '<span class="text-[11px] font-medium leading-tight text-[#334155]">Lihat<br/>Tagihan</span>' +
+                  '</button>' +
+                '</div>' +
+                '<div class="mt-2.5 flex items-center justify-between rounded-xl bg-[#00A884] px-3 py-2 text-[11px] font-medium text-white">' +
+                  '<span class="flex items-center gap-1.5 truncate"><i data-lucide="shield-check" class="h-3.5 w-3.5 shrink-0"></i>Tarif komisi &amp; harga terkunci otomatis</span>' +
+                  '<span class="shrink-0 font-bold">' + (kpis.finalPeriodsCount > 0 ? kpis.finalPeriodsCount + ' Final' : 'Aman') + '</span>' +
+                '</div>' +
+              '</div>' +
+            '</div>'
+          : '<div class="-mt-11 px-4">' +
+              '<div class="rounded-2xl border border-[#E2E8F0] bg-white p-3.5 shadow-[0_6px_20px_rgba(15,23,42,0.06)]">' +
+                '<div class="flex items-center justify-between">' +
+                  '<div>' +
+                    '<p class="text-xs font-bold text-[#1E293B]">Akses Mitra • Lihat Saja</p>' +
+                    '<p class="mt-0.5 text-[11px] text-[#64748B]">Pantau sisa stok barang titipan &amp; rincian tagihan toko Anda.</p>' +
+                  '</div>' +
+                  '<span class="rounded-lg bg-[#E6F8F3] px-2.5 py-1 text-[11px] font-bold text-[#00A884] tabular-nums">' + kpis.stokAktif + ' bks</span>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+
+        // 3. Bagian Laporan Keuangan & Stok ala majoo Lite (Huruf kapital tebal + Kartu Putih Bersih 2 Kolom)
+        var laporanSection =
+          '<div class="px-4 pt-5">' +
+            '<h2 class="mb-2.5 text-[11px] font-bold uppercase tracking-wider text-[#334155]">Ringkasan Konsinyasi</h2>' +
+            '<div class="grid grid-cols-2 gap-3">' +
+              '<div class="rounded-2xl border border-[#E2E8F0] bg-white p-3.5 shadow-sm">' +
+                '<div class="flex items-center justify-between">' +
+                  '<span class="text-xs font-medium text-[#64748B]">Stok Aktif</span>' +
+                  '<span class="rounded-md bg-[#E6F8F3] px-1.5 py-0.5 text-[10px] font-semibold text-[#00A884]">' + (isOwner ? kpis.mitraAktifCount + ' Mitra' : vProds.length + ' Item') + '</span>' +
+                '</div>' +
+                '<p class="mt-1.5 text-[15px] font-bold text-[#1E293B] tabular-nums">' + kpis.stokAktif.toLocaleString('id-ID') + ' <span class="text-xs font-normal text-[#64748B]">bks</span></p>' +
+              '</div>' +
+              '<div class="rounded-2xl border border-[#E2E8F0] bg-white p-3.5 shadow-sm">' +
+                '<div class="flex items-center justify-between">' +
+                  '<span class="text-xs font-medium text-[#64748B]">Komisi Mitra</span>' +
+                  '<span class="rounded-md bg-sky-50 px-1.5 py-0.5 text-[10px] font-semibold text-[#0284C7]">' + vTxs.length + ' Trx</span>' +
+                '</div>' +
+                '<p class="mt-1.5 text-[15px] font-bold text-[#1E293B] tabular-nums">' + formatRupiah(kpis.komisiMitra) + '</p>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+
+        // 4. Aktivitas Terbaru
+        var actsHtml = '';
+        if (acts.length === 0) {
+          actsHtml =
+            '<div class="py-6 text-center">' +
+              '<div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E6F8F3] text-[#00A884]">' +
+                '<i data-lucide="package" class="h-6 w-6"></i>' +
+              '</div>' +
+              '<p class="text-sm font-semibold text-[#1E293B]">Bisnis Baru Dimulai</p>' +
+              '<p class="mx-auto mt-1 max-w-[250px] text-xs leading-relaxed text-[#64748B]">Belum ada toko mitra atau barang titipan. Mulailah dengan menambahkan mitra pertama Anda.</p>' +
+              (isOwner
+                ? '<button type="button" onclick="KM.openSheet(\'O-01\', {mode:\'add\'})" class="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#00A884] px-4 py-2 text-xs font-semibold text-white hover:bg-[#008F70]"><i data-lucide="plus" class="h-3.5 w-3.5"></i>Tambah Mitra Pertama</button>'
+                : '') +
+            '</div>';
+        } else {
+          actsHtml = '<div class="divide-y divide-slate-100">' + acts.map(function (act) {
+            return (
+              '<div class="flex items-start justify-between gap-3 py-3 first:pt-0 last:pb-0">' +
+                '<div class="min-w-0 flex-1">' +
+                  '<div class="flex items-center gap-1.5">' +
+                    '<span class="rounded-md px-1.5 py-0.5 text-[9px] font-bold tracking-wide ' + act.badgeColor + '">' + escapeHtml(act.type) + '</span>' +
+                    '<span class="tabular-nums text-[11px] font-medium text-[#64748B]">' + formatDate(act.date) + '</span>' +
+                  '</div>' +
+                  '<p class="mt-1 text-xs font-semibold leading-snug text-[#1E293B]">' + escapeHtml(act.title) + '</p>' +
+                  '<p class="mt-0.5 text-[11px] font-medium text-[#64748B]">' + escapeHtml(act.partnerName) + '</p>' +
+                  '<p class="mt-0.5 text-[11px] text-[#64748B] tabular-nums">' + escapeHtml(act.detailText) + '</p>' +
+                '</div>' +
+                '<div class="shrink-0 pt-5 text-right">' +
+                  '<span class="whitespace-nowrap text-xs font-bold text-[#1E293B] tabular-nums">' + escapeHtml(act.amountText) + '</span>' +
+                '</div>' +
+              '</div>'
+            );
+          }).join('') + '</div>';
+        }
+
+        return (
+          '<div>' +
+            topGreenBanner +
+            floatingActionCard +
+            laporanSection +
+            '<div class="px-4 pt-5">' +
+              '<div class="mb-2.5 flex items-center justify-between">' +
+                '<h2 class="text-[11px] font-bold uppercase tracking-wider text-[#334155]">Aktivitas Terbaru</h2>' +
+                '<span class="text-[11px] font-medium text-[#64748B]">Riwayat Terkini</span>' +
+              '</div>' +
+              '<div class="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-sm">' +
+                actsHtml +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      function buildMitraListHtml() {
+        var vMitras = getVisibleMitras();
+        var filtered = vMitras.filter(function (m) {
+          return m.name.toLowerCase().indexOf(state.mitraSearch.toLowerCase()) !== -1;
+        });
+
+        if (filtered.length === 0) {
+          var empty = state.data.mitras.length === 0;
+          return (
+            '<div class="rounded-2xl border border-[#E2E8F0] bg-white p-8 text-center shadow-sm">' +
+              '<i data-lucide="store" class="mx-auto mb-2.5 h-10 w-10 text-slate-300"></i>' +
+              '<p class="text-sm font-semibold text-[#1E293B]">' + (empty ? 'Belum Ada Toko Mitra' : 'Mitra Tidak Ditemukan') + '</p>' +
+              '<p class="mt-1 text-xs text-[#64748B]">' + (empty ? 'Tambahkan toko oleh-oleh atau warung rekanan untuk mulai menitipkan camilan.' : 'Coba kata kunci pencarian lain.') + '</p>' +
+              (empty
+                ? '<button type="button" onclick="KM.openSheet(\'O-01\', {mode:\'add\'})" class="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#00A884] px-4 py-2 text-xs font-semibold text-white"><i data-lucide="plus" class="h-3.5 w-3.5"></i>Tambah Mitra</button>'
+                : '') +
+            '</div>'
+          );
+        }
+
+        return filtered.map(function (m) {
+          var mProds = state.data.products.filter(function (p) { return p.mitraId === m.id; });
+          var mStok = mProds.reduce(function (s, p) { return s + getProductStats(p.id).sisa; }, 0);
+          var mPeriods = state.data.periods.filter(function (p) { return p.mitraId === m.id; });
+          var openTagihan = mPeriods.filter(function (p) { return p.status === 'DRAF' || p.status === 'FINAL'; });
+          var totalSisaFinal = mPeriods
+            .filter(function (p) { return p.status === 'FINAL'; })
+            .reduce(function (s, p) { return s + getPeriodSummary(p).sisaTagihan; }, 0);
+
+          return (
+            '<div onclick="KM.openMitraDetail(\'' + m.id + '\')" class="cursor-pointer rounded-2xl border border-[#E2E8F0] bg-white p-4 text-left shadow-sm transition hover:border-[#00A884]/60">' +
+              '<div class="flex items-start justify-between gap-2">' +
+                '<div class="flex min-w-0 items-center gap-3">' +
+                  '<div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E6F8F3] text-xs font-bold text-[#00A884]">' + escapeHtml(getInitials(m.name)) + '</div>' +
+                  '<div class="min-w-0">' +
+                    '<h3 class="truncate text-sm font-bold text-[#1E293B]">' + escapeHtml(m.name) + '</h3>' +
+                    '<p class="truncate text-[11px] text-[#64748B]">' + escapeHtml(m.address) + '</p>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="flex shrink-0 items-center gap-1.5">' +
+                  '<span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-[#1E293B] tabular-nums">Komisi ' + m.commissionRate + '%</span>' +
+                  '<button type="button" onclick="event.stopPropagation(); KM.openSheet(\'O-01\', {mode:\'editMitra\', mitraId:\'' + m.id + '\'})" title="Edit Mitra" class="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B] hover:border-[#00A884] hover:text-[#00A884]">' +
+                    '<i data-lucide="pencil" class="h-3.5 w-3.5"></i>' +
+                  '</button>' +
+                '</div>' +
+              '</div>' +
+              '<div class="mt-3 flex items-center justify-between border-t border-slate-100 pt-2.5 text-xs">' +
+                '<div><span class="text-[#64748B]">Stok Aktif: </span><span class="font-bold text-[#1E293B] tabular-nums">' + mStok + ' bungkus</span></div>' +
+                '<div class="flex items-center gap-1 text-[#00A884]">' +
+                  '<span class="font-semibold tabular-nums">' + (totalSisaFinal > 0 ? 'Final: ' + formatRupiah(totalSisaFinal) : openTagihan.length + ' tagihan terbuka') + '</span>' +
+                  '<i data-lucide="chevron-right" class="h-3.5 w-3.5"></i>' +
+                '</div>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function renderMitraList() {
+        return (
+          '<div class="space-y-3 p-4">' +
+            '<div class="flex items-center gap-2">' +
+              '<div class="relative flex-1">' +
+                '<i data-lucide="search" class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]"></i>' +
+                '<input type="text" value="' + escapeHtml(state.mitraSearch) + '" oninput="KM.onMitraSearch(this.value)" placeholder="Cari nama toko mitra..." class="w-full rounded-xl border border-[#E2E8F0] bg-white py-2.5 pl-9 pr-3 text-xs text-[#1E293B] shadow-sm outline-none focus:border-[#00A884]" />' +
+              '</div>' +
+              '<button type="button" onclick="KM.openSheet(\'O-01\', {mode:\'add\'})" class="inline-flex shrink-0 items-center gap-1 rounded-xl bg-[#00A884] px-3.5 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#008F70]">' +
+                '<i data-lucide="plus" class="h-3.5 w-3.5"></i>Mitra' +
+              '</button>' +
+            '</div>' +
+            '<div id="mitra-list-container" class="space-y-3">' + buildMitraListHtml() + '</div>' +
+          '</div>'
+        );
+      }
+
+      function renderMitraDetail() {
+        var mitra = state.data.mitras.find(function (m) { return m.id === state.selectedMitraId; });
+        if (!mitra) return '';
+        var mProducts = state.data.products.filter(function (p) { return p.mitraId === mitra.id; });
+        var mPeriods = state.data.periods.filter(function (p) { return p.mitraId === mitra.id; });
+
+        var prodHtml = mProducts.length === 0
+          ? '<p class="text-xs text-[#64748B]">Belum ada produk yang dititipkan di mitra ini.</p>'
+          : '<div class="divide-y divide-slate-100">' + mProducts.map(function (p) {
+              var st = getProductStats(p.id);
+              return (
+                '<div class="flex items-center justify-between py-2.5 first:pt-0 last:pb-0">' +
+                  '<div>' +
+                    '<p class="text-xs font-semibold text-[#1E293B]">' + escapeHtml(p.name) + '</p>' +
+                    '<p class="text-[11px] text-[#64748B] tabular-nums">' + formatRupiah(p.hargaSatuan) + ' • Terjual ' + st.terjual + ' bks</p>' +
+                  '</div>' +
+                  '<span class="rounded-lg bg-[#F8FAFC] px-2.5 py-1 text-xs font-bold text-[#1E293B] tabular-nums">Sisa ' + st.sisa + '</span>' +
+                '</div>'
+              );
+            }).join('') + '</div>';
+
+        var perHtml = mPeriods.length === 0
+          ? '<p class="text-xs text-[#64748B]">Belum ada periode tagihan untuk mitra ini.</p>'
+          : '<div class="space-y-2.5">' + mPeriods.map(function (per) {
+              var sum = getPeriodSummary(per);
+              return (
+                '<button type="button" onclick="KM.openPeriodDetail(\'' + per.id + '\')" class="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-left hover:border-[#00A884]/60">' +
+                  '<div class="flex items-center justify-between">' +
+                    '<span class="text-xs font-bold text-[#1E293B]">' + escapeHtml(per.label) + '</span>' +
+                    renderStatusBadge(per.status) +
+                  '</div>' +
+                  '<div class="mt-1.5 flex items-center justify-between text-[11px] text-[#64748B]">' +
+                    '<span class="tabular-nums">' + formatDate(per.startDate) + ' – ' + formatDate(per.endDate) + '</span>' +
+                    '<span class="font-bold text-[#1E293B] tabular-nums">' + formatRupiah(sum.tagihanBersih) + '</span>' +
+                  '</div>' +
+                '</button>'
+              );
+            }).join('') + '</div>';
+
+        return (
+          '<div>' +
+            '<div class="sticky top-0 z-10 flex items-center gap-2 border-b border-[#E2E8F0] bg-white px-4 py-3">' +
+              '<button type="button" onclick="KM.goScreen(\'P-04\')" class="rounded-lg p-1.5 text-[#1E293B] hover:bg-slate-100"><i data-lucide="arrow-left" class="h-4 w-4"></i></button>' +
+              '<h2 class="truncate text-sm font-bold text-[#1E293B]">Detail Mitra</h2>' +
+            '</div>' +
+            '<div class="space-y-4 p-4">' +
+              '<div class="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-sm">' +
+                '<div class="flex items-start justify-between gap-2">' +
+                  '<div>' +
+                    '<h3 class="text-base font-bold text-[#1E293B]">' + escapeHtml(mitra.name) + '</h3>' +
+                    '<div class="mt-1.5 space-y-1 text-xs text-[#64748B]">' +
+                      '<p class="flex items-center gap-1.5 tabular-nums"><i data-lucide="phone" class="h-3.5 w-3.5"></i>' + escapeHtml(mitra.contact) + '</p>' +
+                      '<p class="flex items-center gap-1.5"><i data-lucide="map-pin" class="h-3.5 w-3.5 shrink-0"></i>' + escapeHtml(mitra.address) + '</p>' +
+                    '</div>' +
+                  '</div>' +
+                  '<span class="rounded-full bg-[#E6F8F3] px-3 py-1 text-xs font-bold text-[#00A884] tabular-nums">' + mitra.commissionRate + '%</span>' +
+                '</div>' +
+                '<div class="mt-3 flex items-center justify-between border-t border-slate-100 pt-3">' +
+                  '<p class="text-[11px] text-[#64748B]">Hanya berlaku untuk transaksi baru</p>' +
+                  '<button type="button" onclick="KM.openSheet(\'O-01\', {mode:\'editRate\', mitraId:\'' + mitra.id + '\'})" class="rounded-xl border border-[#00A884] px-3 py-1.5 text-xs font-semibold text-[#00A884] hover:bg-[#E6F8F3]">Ubah Tarif</button>' +
+                '</div>' +
+              '</div>' +
+              '<div class="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-sm">' +
+                '<div class="mb-3 flex items-center justify-between">' +
+                  '<h4 class="text-xs font-bold uppercase tracking-wider text-[#64748B]">Produk Titipan (' + mProducts.length + ')</h4>' +
+                  '<button type="button" onclick="KM.openSheet(\'O-02\', {mode:\'titip\', mitraId:\'' + mitra.id + '\'})" class="text-xs font-semibold text-[#00A884]">+ Titip Barang</button>' +
+                '</div>' +
+                prodHtml +
+              '</div>' +
+              '<div class="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-sm">' +
+                '<div class="mb-3 flex items-center justify-between">' +
+                  '<h4 class="text-xs font-bold uppercase tracking-wider text-[#64748B]">Riwayat Periode (' + mPeriods.length + ')</h4>' +
+                  '<button type="button" onclick="KM.openSheet(\'O-04\', {mitraId:\'' + mitra.id + '\'})" class="text-xs font-semibold text-[#00A884]">+ Buat Periode</button>' +
+                '</div>' +
+                perHtml +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      function renderStok() {
+        var vProds = getVisibleProducts();
+        var isOwner = state.role === 'owner';
+        var hasFilter = (isOwner && state.advancedFilter.mitraId !== 'ALL') || state.advancedFilter.startDate || state.advancedFilter.endDate;
+
+        var filtered = vProds.filter(function (p) {
+          var st = getProductStats(p.id);
+          if (state.stokChip === 'Tersedia' && st.sisa <= 0) return false;
+          if (state.stokChip === 'Habis' && st.sisa > 0) return false;
+          if (isOwner && state.advancedFilter.mitraId !== 'ALL' && p.mitraId !== state.advancedFilter.mitraId) return false;
+          if (state.advancedFilter.startDate && p.tanggalTitip < state.advancedFilter.startDate) return false;
+          if (state.advancedFilter.endDate && p.tanggalTitip > state.advancedFilter.endDate) return false;
+          return true;
+        });
+
+        var chipsHtml = ['Semua', 'Tersedia', 'Habis'].map(function (chip) {
+          var active = state.stokChip === chip;
+          return '<button type="button" onclick="KM.setStokChip(\'' + chip + '\')" class="rounded-full px-3 py-1.5 text-xs font-semibold transition ' + (active ? 'bg-[#00A884] text-white shadow-sm' : 'border border-[#E2E8F0] bg-white text-[#64748B]') + '">' + chip + '</button>';
+        }).join('');
+
+        var listHtml = '';
+        if (filtered.length === 0) {
+          listHtml =
+            '<div class="rounded-2xl border border-[#E2E8F0] bg-white p-8 text-center shadow-sm">' +
+              '<i data-lucide="package" class="mx-auto mb-2.5 h-10 w-10 text-slate-300"></i>' +
+              '<p class="text-sm font-semibold text-[#1E293B]">Belum Ada Barang Titipan</p>' +
+              '<p class="mt-1 text-xs text-[#64748B]">' + (vProds.length === 0 ? 'Catat penitipan camilan pertama agar stok terpantau otomatis.' : 'Tidak ada produk yang cocok dengan filter aktif.') + '</p>' +
+              (isOwner && vProds.length === 0
+                ? '<button type="button" onclick="KM.quickTitip()" class="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#00A884] px-4 py-2 text-xs font-semibold text-white"><i data-lucide="plus" class="h-3.5 w-3.5"></i>' + (state.data.mitras.length === 0 ? 'Tambah Mitra Dulu' : 'Titip Barang Baru') + '</button>'
+                : '') +
+            '</div>';
+        } else {
+          listHtml = filtered.map(function (p) {
+            var st = getProductStats(p.id);
+            var mitra = state.data.mitras.find(function (m) { return m.id === p.mitraId; });
+            return (
+              '<div class="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-sm">' +
+                '<div class="flex items-start justify-between gap-2">' +
+                  '<div class="min-w-0 flex-1">' +
+                    '<h3 class="text-sm font-bold text-[#1E293B]">' + escapeHtml(p.name) + '</h3>' +
+                    '<p class="mt-0.5 text-[11px] text-[#64748B]">' + (isOwner ? escapeHtml(mitra ? mitra.name : '-') + ' • ' : '') + 'Titip ' + formatDate(p.tanggalTitip) + '</p>' +
+                  '</div>' +
+                  '<div class="flex shrink-0 items-center gap-1.5">' +
+                    '<span class="rounded-lg bg-[#E6F8F3] px-2.5 py-1 text-xs font-bold text-[#00A884] tabular-nums">' + formatRupiah(p.hargaSatuan) + '</span>' +
+                    (isOwner
+                      ? '<button type="button" onclick="KM.openSheet(\'O-09\', {productId:\'' + p.id + '\'})" title="Edit Barang Titipan" class="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B] hover:border-[#00A884] hover:text-[#00A884]"><i data-lucide="pencil" class="h-3.5 w-3.5"></i></button>'
+                      : '') +
+                  '</div>' +
+                '</div>' +
+                '<div class="mt-3 grid grid-cols-4 gap-2 rounded-xl bg-[#F8FAFC] p-2.5 text-center">' +
+                  '<div><p class="text-[10px] text-[#64748B]">Stok Titip</p><p class="mt-0.5 text-xs font-bold text-[#1E293B] tabular-nums">' + st.titip + '</p></div>' +
+                  '<div><p class="text-[10px] text-[#64748B]">Terjual</p><p class="mt-0.5 text-xs font-bold text-[#00A884] tabular-nums">' + st.terjual + '</p></div>' +
+                  '<div><p class="text-[10px] text-[#64748B]">Retur</p><p class="mt-0.5 text-xs font-bold text-rose-600 tabular-nums">' + st.retur + '</p></div>' +
+                  '<div><p class="text-[10px] text-[#64748B]">Sisa Stok</p><p class="mt-0.5 text-xs font-bold text-[#1E293B] tabular-nums">' + st.sisa + ' bks</p></div>' +
+                '</div>' +
+                '<div class="mt-3 flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5">' +
+                  '<button type="button" onclick="KM.openSheet(\'O-08\', {productId:\'' + p.id + '\'})" class="inline-flex items-center gap-1 text-xs font-semibold text-[#00A884] hover:underline">' +
+                    '<i data-lucide="history" class="h-3.5 w-3.5"></i>Riwayat Stok' +
+                  '</button>' +
+                  (isOwner
+                    ? '<div class="flex items-center gap-2">' +
+                        '<button type="button" onclick="KM.openSheet(\'O-02\', {mode:\'retur\', productId:\'' + p.id + '\'})" class="rounded-lg border border-[#E2E8F0] px-2.5 py-1 text-xs font-semibold text-[#64748B] hover:bg-slate-50 hover:text-[#1E293B]">Retur</button>' +
+                        '<button type="button" onclick="KM.openSheet(\'O-03\', {mitraId:\'' + p.mitraId + '\', productId:\'' + p.id + '\'})" class="rounded-lg bg-[#00A884] px-3 py-1 text-xs font-semibold text-white hover:bg-[#008F70]">Jual</button>' +
+                      '</div>'
+                    : '') +
+                '</div>' +
+              '</div>'
+            );
+          }).join('');
+        }
+
+        return (
+          '<div class="space-y-3 p-4">' +
+            '<div class="flex items-center justify-between gap-2">' +
+              '<div class="flex items-center gap-1.5">' + chipsHtml + '</div>' +
+              '<div class="flex items-center gap-1.5">' +
+                '<button type="button" onclick="KM.openSheet(\'O-07\', {context:\'stok\'})" title="Filter Data" class="flex h-8 w-8 items-center justify-center rounded-xl border shadow-sm ' + (hasFilter ? 'border-[#00A884] bg-[#E6F8F3] text-[#00A884]' : 'border-[#E2E8F0] bg-white text-[#64748B]') + '">' +
+                  '<i data-lucide="sliders-horizontal" class="h-3.5 w-3.5"></i>' +
+                '</button>' +
+                (isOwner
+                  ? '<button type="button" onclick="KM.quickTitipFromStok()" class="inline-flex items-center gap-1 rounded-xl bg-[#00A884] px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-[#008F70]"><i data-lucide="plus" class="h-3.5 w-3.5"></i>Titip Baru</button>'
+                  : '') +
+              '</div>' +
+            '</div>' +
+            listHtml +
+          '</div>'
+        );
+      }
+
+      function renderTagihan() {
+        var vPeriods = getVisiblePeriods();
+        var isOwner = state.role === 'owner';
+        var hasFilter = (isOwner && state.advancedFilter.mitraId !== 'ALL') || state.advancedFilter.startDate || state.advancedFilter.endDate;
+
+        var filtered = vPeriods.filter(function (p) {
+          if (state.tagihanChip !== 'Semua' && p.status !== state.tagihanChip.toUpperCase()) return false;
+          if (isOwner && state.advancedFilter.mitraId !== 'ALL' && p.mitraId !== state.advancedFilter.mitraId) return false;
+          if (state.advancedFilter.startDate && p.endDate < state.advancedFilter.startDate) return false;
+          if (state.advancedFilter.endDate && p.startDate > state.advancedFilter.endDate) return false;
+          return true;
+        });
+
+        var chipsHtml = ['Semua', 'Draf', 'Final', 'Lunas'].map(function (chip) {
+          var active = state.tagihanChip === chip;
+          return '<button type="button" onclick="KM.setTagihanChip(\'' + chip + '\')" class="shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition ' + (active ? 'bg-[#00A884] text-white shadow-sm' : 'border border-[#E2E8F0] bg-white text-[#64748B]') + '">' + chip + '</button>';
+        }).join('');
+
+        var listHtml = '';
+        if (filtered.length === 0) {
+          listHtml =
+            '<div class="rounded-2xl border border-[#E2E8F0] bg-white p-8 text-center shadow-sm">' +
+              '<i data-lucide="receipt-text" class="mx-auto mb-2.5 h-10 w-10 text-slate-300"></i>' +
+              '<p class="text-sm font-semibold text-[#1E293B]">Belum Ada Tagihan Periodik</p>' +
+              '<p class="mt-1 text-xs text-[#64748B]">' + (vPeriods.length === 0 ? 'Catat penjualan terlebih dahulu lalu gabungkan ke periode tagihan.' : 'Tidak ada periode yang sesuai dengan filter.') + '</p>' +
+              (isOwner && vPeriods.length === 0
+                ? '<button type="button" onclick="KM.openSheet(\'O-04\')" class="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#00A884] px-4 py-2 text-xs font-semibold text-white"><i data-lucide="plus" class="h-3.5 w-3.5"></i>Buat Periode</button>'
+                : '') +
+            '</div>';
+        } else {
+          listHtml = filtered.map(function (per) {
+            var mitra = state.data.mitras.find(function (m) { return m.id === per.mitraId; });
+            var sum = getPeriodSummary(per);
+            var sisaRow = (per.status === 'FINAL' || per.status === 'LUNAS')
+              ? '<div class="flex justify-between"><span class="font-medium text-[#64748B]">Sisa Tagihan</span><span class="font-bold tabular-nums ' + (per.status === 'LUNAS' ? 'text-[#00A884]' : 'text-[#0284C7]') + '">' + formatRupiah(sum.sisaTagihan) + '</span></div>'
+              : '';
+
+            return (
+              '<button type="button" onclick="KM.openPeriodDetail(\'' + per.id + '\')" class="w-full rounded-2xl border border-[#E2E8F0] bg-white p-4 text-left shadow-sm transition hover:border-[#00A884]/60">' +
+                '<div class="flex items-start justify-between gap-2">' +
+                  '<div>' +
+                    '<h3 class="text-sm font-bold text-[#1E293B]">' + escapeHtml(per.label) + '</h3>' +
+                    '<p class="mt-0.5 text-[11px] text-[#64748B]">' + (isOwner ? escapeHtml(mitra ? mitra.name : '-') + ' • ' : '') + '<span class="tabular-nums">' + formatDate(per.startDate) + ' – ' + formatDate(per.endDate) + '</span></p>' +
+                  '</div>' +
+                  renderStatusBadge(per.status) +
+                '</div>' +
+                '<div class="mt-3 space-y-1.5 border-t border-slate-100 pt-2.5 text-xs">' +
+                  '<div class="flex justify-between"><span class="text-[#64748B]">Penjualan</span><span class="font-semibold text-[#1E293B] tabular-nums">' + formatRupiah(sum.penjualanKotor) + '</span></div>' +
+                  '<div class="flex justify-between"><span class="text-[#64748B]">Komisi</span><span class="font-semibold text-[#64748B] tabular-nums">- ' + formatRupiah(sum.komisiMitra) + '</span></div>' +
+                  '<div class="flex justify-between"><span class="font-semibold text-[#1E293B]">' + (per.status === 'DRAF' ? 'Estimasi Tagihan' : 'Tagihan Bersih') + '</span><span class="font-bold text-[#1E293B] tabular-nums">' + formatRupiah(sum.tagihanBersih) + '</span></div>' +
+                  sisaRow +
+                '</div>' +
+                renderProgressBar(per.status, sum.paidPercent) +
+              '</button>'
+            );
+          }).join('');
+        }
+
+        return (
+          '<div class="space-y-3 p-4">' +
+            '<div class="flex items-center justify-between gap-2">' +
+              '<div class="no-scrollbar flex items-center gap-1.5 overflow-x-auto">' + chipsHtml + '</div>' +
+              '<div class="flex shrink-0 items-center gap-1.5">' +
+                '<button type="button" onclick="KM.openSheet(\'O-07\', {context:\'tagihan\'})" title="Filter Tagihan" class="flex h-8 w-8 items-center justify-center rounded-xl border shadow-sm ' + (hasFilter ? 'border-[#00A884] bg-[#E6F8F3] text-[#00A884]' : 'border-[#E2E8F0] bg-white text-[#64748B]') + '">' +
+                  '<i data-lucide="sliders-horizontal" class="h-3.5 w-3.5"></i>' +
+                '</button>' +
+                (isOwner
+                  ? '<button type="button" onclick="KM.openSheet(\'O-04\')" class="inline-flex items-center gap-1 rounded-xl bg-[#00A884] px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-[#008F70]"><i data-lucide="plus" class="h-3.5 w-3.5"></i>Buat Periode</button>'
+                  : '') +
+              '</div>' +
+            '</div>' +
+            listHtml +
+          '</div>'
+        );
+      }
+
+      function renderPeriodDraft() {
+        var period = getVisiblePeriods().find(function (p) { return p.id === state.selectedPeriodId; });
+        if (!period) return '';
+        var mitra = state.data.mitras.find(function (m) { return m.id === period.mitraId; });
+        var sum = getPeriodSummary(period);
+        var isOwner = state.role === 'owner';
+
+        var txListHtml = sum.txs.length === 0
+          ? '<p class="text-xs text-[#64748B]">Tidak ada transaksi dalam rentang periode ini.</p>'
+          : '<div class="divide-y divide-slate-100">' + sum.txs.map(function (t) {
+              var prod = state.data.products.find(function (p) { return p.id === t.productId; });
+              var subtotal = t.qty * t.hargaSatuanSnapshot;
+              return (
+                '<div class="flex items-start justify-between gap-2 py-2.5 first:pt-0 last:pb-0">' +
+                  '<div class="min-w-0 flex-1">' +
+                    '<div class="flex items-center gap-1.5">' +
+                      '<span class="tabular-nums text-[11px] font-medium text-[#64748B]">' + formatDate(t.tanggal) + '</span>' +
+                      '<span class="inline-flex items-center gap-0.5 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-[#64748B]"><i data-lucide="lock" class="h-2.5 w-2.5"></i>Tarif ' + t.tarifKomisiSnapshot + '%</span>' +
+                    '</div>' +
+                    '<p class="mt-0.5 truncate text-xs font-semibold text-[#1E293B]">' + escapeHtml(prod ? prod.name : 'Produk') + '</p>' +
+                    '<p class="text-[11px] text-[#64748B] tabular-nums">' + t.qty + ' bungkus × ' + formatRupiah(t.hargaSatuanSnapshot) + '</p>' +
+                  '</div>' +
+                  '<div class="flex items-center gap-2">' +
+                    '<span class="text-xs font-bold text-[#1E293B] tabular-nums">' + formatRupiah(subtotal) + '</span>' +
+                    (isOwner
+                      ? '<button type="button" onclick="KM.deleteDraftTx(\'' + t.id + '\')" title="Batalkan Transaksi" class="rounded-lg p-1.5 text-rose-500 hover:bg-rose-50"><i data-lucide="trash-2" class="h-3.5 w-3.5"></i></button>'
+                      : '') +
+                  '</div>' +
+                '</div>'
+              );
+            }).join('') + '</div>';
+
+        return (
+          '<div>' +
+            '<div class="sticky top-0 z-10 flex items-center justify-between border-b border-[#E2E8F0] bg-white px-4 py-3">' +
+              '<div class="flex items-center gap-2">' +
+                '<button type="button" onclick="KM.goScreen(\'P-07\')" class="rounded-lg p-1.5 text-[#1E293B] hover:bg-slate-100"><i data-lucide="arrow-left" class="h-4 w-4"></i></button>' +
+                '<div>' +
+                  '<h2 class="text-sm font-bold text-[#1E293B]">' + escapeHtml(period.label) + '</h2>' +
+                  '<p class="text-[11px] text-[#64748B]">' + escapeHtml(mitra ? mitra.name : '') + ' • <span class="tabular-nums">' + formatDate(period.startDate) + ' – ' + formatDate(period.endDate) + '</span></p>' +
+                '</div>' +
+              '</div>' +
+              renderStatusBadge(period.status) +
+            '</div>' +
+            '<div class="space-y-4 p-4">' +
+              '<div class="flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-800">' +
+                '<i data-lucide="info" class="mt-0.5 h-4 w-4 shrink-0"></i>' +
+                '<p class="font-medium leading-relaxed">Periode Terbuka — Transaksi masih bisa ditambah atau dibatalkan</p>' +
+              '</div>' +
+              '<div class="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-sm">' +
+                '<h3 class="mb-3 text-xs font-bold uppercase tracking-wider text-[#64748B]">Ringkasan Perhitungan</h3>' +
+                '<div class="space-y-2 text-xs">' +
+                  '<div class="flex justify-between"><span class="text-[#64748B]">Penjualan Kotor</span><span class="font-semibold text-[#1E293B] tabular-nums">' + formatRupiah(sum.penjualanKotor) + '</span></div>' +
+                  '<div class="flex justify-between"><span class="text-[#64748B]">Komisi Mitra</span><span class="font-semibold text-[#64748B] tabular-nums">- ' + formatRupiah(sum.komisiMitra) + '</span></div>' +
+                  '<div class="flex justify-between border-t border-slate-100 pt-2 text-sm"><span class="font-bold text-[#1E293B]">Estimasi Tagihan</span><span class="font-bold text-[#00A884] tabular-nums">' + formatRupiah(sum.tagihanBersih) + '</span></div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-sm">' +
+                '<div class="mb-3 flex items-center justify-between">' +
+                  '<h3 class="text-xs font-bold uppercase tracking-wider text-[#64748B]">Transaksi (' + sum.txs.length + ')</h3>' +
+                  (isOwner ? '<button type="button" onclick="KM.openSheet(\'O-03\', {mitraId:\'' + period.mitraId + '\'})" class="text-xs font-semibold text-[#00A884]">+ Tambah Jual</button>' : '') +
+                '</div>' +
+                txListHtml +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      function renderPeriodFinalOrLunas() {
+        var period = getVisiblePeriods().find(function (p) { return p.id === state.selectedPeriodId; });
+        if (!period) return '';
+        var mitra = state.data.mitras.find(function (m) { return m.id === period.mitraId; });
+        var sum = getPeriodSummary(period);
+        var isLunas = period.status === 'LUNAS';
+
+        var bannerHtml = isLunas
+          ? '<div class="flex items-start gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs text-[#047857]"><i data-lucide="check" class="mt-0.5 h-4 w-4 shrink-0"></i><p class="font-medium leading-relaxed">Lunas 100% — Seluruh tagihan periode ini telah diselesaikan dan terkunci permanen.</p></div>'
+          : '<div class="flex items-start gap-2.5 rounded-2xl border border-sky-200 bg-sky-50 p-3.5 text-xs text-sky-800"><i data-lucide="lock" class="mt-0.5 h-4 w-4 shrink-0"></i><p class="font-medium leading-relaxed">Terkunci — Transaksi &amp; tarif terkunci permanen. Catat setoran bertahap hingga lunas.</p></div>';
+
+        var paymentsHtml = sum.periodPayments.length === 0
+          ? '<p class="text-xs text-[#64748B]">Belum ada pembayaran yang tercatat pada periode ini.</p>'
+          : '<div class="divide-y divide-slate-100">' + sum.periodPayments.map(function (pay) {
+              return (
+                '<div class="flex items-start justify-between gap-2 py-2.5 first:pt-0 last:pb-0">' +
+                  '<div>' +
+                    '<p class="tabular-nums text-[11px] font-medium text-[#64748B]">' + formatDate(pay.tanggal) + '</p>' +
+                    '<p class="mt-0.5 text-xs font-semibold text-[#1E293B]">' + escapeHtml(pay.note) + '</p>' +
+                  '</div>' +
+                  '<span class="shrink-0 text-xs font-bold text-[#00A884] tabular-nums">+ ' + formatRupiah(pay.amount) + '</span>' +
+                '</div>'
+              );
+            }).join('') + '</div>';
+
+        var txsHtml = '<div class="divide-y divide-slate-100">' + sum.txs.map(function (t) {
+          var prod = state.data.products.find(function (p) { return p.id === t.productId; });
+          var subtotal = t.qty * t.hargaSatuanSnapshot;
+          return (
+            '<div class="flex items-start justify-between gap-2 py-2.5 first:pt-0 last:pb-0">' +
+              '<div class="min-w-0 flex-1">' +
+                '<div class="flex items-center gap-1.5">' +
+                  '<span class="tabular-nums text-[11px] font-medium text-[#64748B]">' + formatDate(t.tanggal) + '</span>' +
+                  '<span class="inline-flex items-center gap-0.5 rounded bg-sky-50 px-1.5 py-0.5 text-[10px] font-semibold text-sky-700"><i data-lucide="lock" class="h-2.5 w-2.5"></i>Tarif Terkunci</span>' +
+                '</div>' +
+                '<p class="mt-0.5 truncate text-xs font-semibold text-[#1E293B]">' + escapeHtml(prod ? prod.name : 'Produk') + '</p>' +
+                '<p class="text-[11px] text-[#64748B] tabular-nums">' + t.qty + ' bungkus × ' + formatRupiah(t.hargaSatuanSnapshot) + ' (Komisi ' + t.tarifKomisiSnapshot + '%)</p>' +
+              '</div>' +
+              '<span class="shrink-0 text-xs font-bold text-[#1E293B] tabular-nums">' + formatRupiah(subtotal) + '</span>' +
+            '</div>'
+          );
+        }).join('') + '</div>';
+
+        return (
+          '<div>' +
+            '<div class="sticky top-0 z-10 flex items-center justify-between border-b border-[#E2E8F0] bg-white px-4 py-3">' +
+              '<div class="flex items-center gap-2">' +
+                '<button type="button" onclick="KM.goScreen(\'P-07\')" class="rounded-lg p-1.5 text-[#1E293B] hover:bg-slate-100"><i data-lucide="arrow-left" class="h-4 w-4"></i></button>' +
+                '<div>' +
+                  '<h2 class="text-sm font-bold text-[#1E293B]">' + escapeHtml(period.label) + '</h2>' +
+                  '<p class="text-[11px] text-[#64748B]">' + escapeHtml(mitra ? mitra.name : '') + ' • <span class="tabular-nums">' + formatDate(period.startDate) + ' – ' + formatDate(period.endDate) + '</span></p>' +
+                '</div>' +
+              '</div>' +
+              renderStatusBadge(period.status) +
+            '</div>' +
+            '<div class="space-y-4 p-4">' +
+              bannerHtml +
+              '<div class="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-sm">' +
+                '<div class="space-y-2 text-xs">' +
+                  '<div class="flex justify-between"><span class="text-[#64748B]">Penjualan Kotor</span><span class="font-semibold text-[#1E293B] tabular-nums">' + formatRupiah(sum.penjualanKotor) + '</span></div>' +
+                  '<div class="flex justify-between"><span class="text-[#64748B]">Komisi Mitra</span><span class="font-semibold text-[#64748B] tabular-nums">- ' + formatRupiah(sum.komisiMitra) + '</span></div>' +
+                  '<div class="flex justify-between border-t border-slate-100 pt-2"><span class="font-bold text-[#1E293B]">Tagihan Bersih</span><span class="font-bold text-[#1E293B] tabular-nums">' + formatRupiah(sum.tagihanBersih) + '</span></div>' +
+                  '<div class="flex justify-between"><span class="text-[#64748B]">Total Dibayar</span><span class="font-semibold text-[#00A884] tabular-nums">' + formatRupiah(sum.totalDibayar) + '</span></div>' +
+                  '<div class="flex justify-between border-t border-slate-100 pt-2 text-sm"><span class="font-bold text-[#1E293B]">Sisa Tagihan</span><span class="font-bold tabular-nums ' + (isLunas ? 'text-[#00A884]' : 'text-[#0284C7]') + '">' + formatRupiah(sum.sisaTagihan) + '</span></div>' +
+                '</div>' +
+                renderProgressBar(period.status, sum.paidPercent) +
+              '</div>' +
+              '<div class="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-sm">' +
+                '<h3 class="mb-3 text-xs font-bold uppercase tracking-wider text-[#64748B]">Riwayat Setoran (' + sum.periodPayments.length + ')</h3>' +
+                paymentsHtml +
+              '</div>' +
+              '<div class="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-sm">' +
+                '<h3 class="mb-3 text-xs font-bold uppercase tracking-wider text-[#64748B]">Rincian Penjualan (' + sum.txs.length + ')</h3>' +
+                txsHtml +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      function renderPeriodStickyFooter() {
+        var isOwner = state.role === 'owner';
+        var period = getVisiblePeriods().find(function (p) { return p.id === state.selectedPeriodId; });
+        if (!period) return '';
+
+        if (state.screen === 'P-08') {
+          if (!isOwner) return '';
+          return (
+            '<div class="no-print shrink-0 border-t border-[#E2E8F0] bg-white px-4 py-3 shadow-[0_-4px_20px_rgba(15,23,42,0.05)]">' +
+              '<button type="button" onclick="KM.openSheet(\'O-05\', {periodId:\'' + period.id + '\'})" class="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#00A884] py-3.5 text-sm font-bold text-white shadow-sm hover:bg-[#008F70]"><i data-lucide="lock" class="h-4 w-4"></i>Finalisasi &amp; Kunci</button>' +
+            '</div>'
+          );
+        }
+
+        if (state.screen === 'P-09') {
+          var isLunas = period.status === 'LUNAS';
+          return (
+            '<div class="no-print shrink-0 space-y-2 border-t border-[#E2E8F0] bg-white px-4 py-3 shadow-[0_-4px_20px_rgba(15,23,42,0.05)]">' +
+              (isOwner && !isLunas
+                ? '<button type="button" onclick="KM.openSheet(\'O-06\', {periodId:\'' + period.id + '\'})" class="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#00A884] py-3 text-sm font-bold text-white shadow-sm hover:bg-[#008F70]"><i data-lucide="banknote" class="h-4 w-4"></i>Catat Setoran</button>'
+                : '') +
+              '<button type="button" onclick="KM.openInvoicePreview(\'' + period.id + '\')" class="flex w-full items-center justify-center gap-2 rounded-2xl border border-[#E2E8F0] bg-white py-2.5 text-xs font-bold text-[#1E293B] shadow-sm hover:bg-slate-50"><i data-lucide="file-text" class="h-4 w-4 text-[#00A884]"></i>Bagikan Rekap / Bukti Tagihan</button>' +
+            '</div>'
+          );
+        }
+
+        return '';
+      }
+
+      function renderInvoicePreview() {
+        var period = getVisiblePeriods().find(function (p) { return p.id === state.selectedPeriodId; });
+        if (!period) return '';
+        var mitra = state.data.mitras.find(function (m) { return m.id === period.mitraId; });
+        var sum = getPeriodSummary(period);
+        var bp = state.data.businessProfile;
+
+        var rowsHtml = sum.txs.map(function (t) {
+          var prod = state.data.products.find(function (p) { return p.id === t.productId; });
+          return (
+            '<tr>' +
+              '<td class="py-1.5 pr-2">' +
+                '<p class="font-medium text-[#1E293B]">' + escapeHtml(prod ? prod.name : 'Produk') + '</p>' +
+                '<p class="tabular-nums text-[10px] text-[#64748B]">' + formatDate(t.tanggal) + ' • ' + formatRupiah(t.hargaSatuanSnapshot) + '</p>' +
+              '</td>' +
+              '<td class="py-1.5 text-right tabular-nums text-[#1E293B]">' + t.qty + '</td>' +
+              '<td class="py-1.5 text-right font-semibold tabular-nums text-[#1E293B]">' + formatRupiah(t.qty * t.hargaSatuanSnapshot) + '</td>' +
+            '</tr>'
+          );
+        }).join('');
+
+        var payHtml = sum.periodPayments.length === 0
+          ? '<p class="text-[11px] text-[#64748B]">Belum ada pembayaran tercatat.</p>'
+          : '<div class="space-y-1 text-[11px]">' + sum.periodPayments.map(function (pay) {
+              return (
+                '<div class="flex justify-between">' +
+                  '<span class="text-[#64748B]"><span class="tabular-nums">' + formatDate(pay.tanggal) + '</span> • ' + escapeHtml(pay.note) + '</span>' +
+                  '<span class="font-semibold tabular-nums text-[#00A884]">' + formatRupiah(pay.amount) + '</span>' +
+                '</div>'
+              );
+            }).join('') + '</div>';
+
+        return (
+          '<div class="bg-[#F8FAFC]">' +
+            '<div class="no-print sticky top-0 z-10 flex items-center justify-between border-b border-[#E2E8F0] bg-white px-4 py-3">' +
+              '<div class="flex items-center gap-2">' +
+                '<button type="button" onclick="KM.goScreen(\'' + state.prevScreenBeforePrint + '\')" class="rounded-lg p-1.5 text-[#1E293B] hover:bg-slate-100"><i data-lucide="arrow-left" class="h-4 w-4"></i></button>' +
+                '<h2 class="text-sm font-bold text-[#1E293B]">Pratinjau Bukti Tagihan</h2>' +
+              '</div>' +
+              renderStatusBadge(period.status) +
+            '</div>' +
+            '<div class="p-4">' +
+              '<div id="invoice-print-area" class="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-sm">' +
+                '<div class="border-b border-[#E2E8F0] pb-3">' +
+                  '<div class="flex items-start justify-between gap-2">' +
+                    '<div>' +
+                      '<p class="text-[10px] font-bold uppercase tracking-wider text-[#00A884]">Bukti Tagihan Konsinyasi</p>' +
+                      '<h3 class="mt-0.5 text-base font-bold text-[#1E293B]">' + escapeHtml(bp.name) + '</h3>' +
+                      '<p class="text-[11px] text-[#64748B]">' + escapeHtml(bp.ownerName) + ' • ' + escapeHtml(bp.email) + '</p>' +
+                    '</div>' +
+                    renderStatusBadge(period.status) +
+                  '</div>' +
+                  '<div class="mt-2 rounded-lg bg-[#F8FAFC] px-2.5 py-1.5 text-[11px] text-[#1E293B]">' +
+                    '<span class="font-semibold">Rekening: </span>' +
+                    '<span class="tabular-nums">' + escapeHtml(bp.bankAccount) + '</span>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="mt-3 grid grid-cols-2 gap-2 border-b border-[#E2E8F0] pb-3 text-[11px]">' +
+                  '<div>' +
+                    '<p class="text-[#64748B]">Kepada Mitra:</p>' +
+                    '<p class="font-bold text-[#1E293B]">' + escapeHtml(mitra ? mitra.name : '-') + '</p>' +
+                    '<p class="text-[#64748B]">' + escapeHtml(mitra ? mitra.contact : '-') + '</p>' +
+                  '</div>' +
+                  '<div class="text-right">' +
+                    '<p class="text-[#64748B]">Periode:</p>' +
+                    '<p class="font-bold text-[#1E293B]">' + escapeHtml(period.label) + '</p>' +
+                    '<p class="tabular-nums text-[#64748B]">' + formatDate(period.startDate) + ' – ' + formatDate(period.endDate) + '</p>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="mt-3">' +
+                  '<p class="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-[#64748B]">Rincian Penjualan (Tarif Terkunci)</p>' +
+                  '<div class="overflow-x-auto">' +
+                    '<table class="w-full text-left text-[11px]">' +
+                      '<thead><tr class="border-b border-[#E2E8F0] text-[#64748B]"><th class="py-1.5 font-semibold">Tgl &amp; Produk</th><th class="py-1.5 text-right font-semibold">Qty</th><th class="py-1.5 text-right font-semibold">Total</th></tr></thead>' +
+                      '<tbody class="divide-y divide-slate-100">' + rowsHtml + '</tbody>' +
+                    '</table>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="mt-3 space-y-1.5 border-t border-[#E2E8F0] pt-3 text-xs">' +
+                  '<div class="flex justify-between"><span class="text-[#64748B]">Total Penjualan Kotor</span><span class="font-semibold tabular-nums text-[#1E293B]">' + formatRupiah(sum.penjualanKotor) + '</span></div>' +
+                  '<div class="flex justify-between"><span class="text-[#64748B]">Komisi Mitra (Tarif Terkunci)</span><span class="font-semibold tabular-nums text-[#64748B]">- ' + formatRupiah(sum.komisiMitra) + '</span></div>' +
+                  '<div class="flex justify-between border-t border-slate-100 pt-1.5"><span class="font-bold text-[#1E293B]">Tagihan Bersih</span><span class="font-bold tabular-nums text-[#1E293B]">' + formatRupiah(sum.tagihanBersih) + '</span></div>' +
+                '</div>' +
+                '<div class="mt-3 border-t border-[#E2E8F0] pt-3">' +
+                  '<p class="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-[#64748B]">Riwayat Pembayaran</p>' +
+                  payHtml +
+                  '<div class="mt-2.5 flex items-center justify-between rounded-xl bg-[#F8FAFC] px-3 py-2 text-xs">' +
+                    '<span class="font-bold text-[#1E293B]">Sisa Tagihan</span>' +
+                    '<span class="font-bold tabular-nums ' + (sum.sisaTagihan === 0 ? 'text-[#00A884]' : 'text-[#0284C7]') + '">' + formatRupiah(sum.sisaTagihan) + '</span>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="no-print mt-4 space-y-2.5">' +
+                '<button type="button" onclick="window.print()" class="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#00A884] py-3 text-xs font-bold text-white shadow-sm hover:bg-[#008F70]"><i data-lucide="printer" class="h-4 w-4"></i>Unduh / Cetak PDF</button>' +
+                '<button type="button" onclick="KM.copyWhatsApp(\'' + period.id + '\')" class="flex w-full items-center justify-center gap-2 rounded-2xl border border-[#E2E8F0] bg-white py-3 text-xs font-bold text-[#1E293B] shadow-sm hover:bg-slate-50"><i data-lucide="copy" class="h-4 w-4 text-[#00A884]"></i>Salin Ringkasan WhatsApp</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      function renderProfile() {
+        var isMitra = state.role === 'mitra';
+        var bp = state.data.businessProfile;
+        var mitra = state.data.mitras.find(function (m) { return m.id === MITRA_DEMO_ID; });
+
+        var contentHtml = '';
+        if (isMitra) {
+          contentHtml =
+            '<div class="space-y-3 rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-sm">' +
+              '<div class="flex items-center gap-3">' +
+                '<div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-sm font-bold text-[#047857]">' + escapeHtml(getInitials(mitra ? mitra.name : 'TM')) + '</div>' +
+                '<div>' +
+                  '<h3 class="text-sm font-bold text-[#1E293B]">' + escapeHtml(mitra ? mitra.name : 'Toko Oleh-Oleh Maju') + '</h3>' +
+                  '<span class="inline-block rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-[#047857]">Mitra • Lihat Saja</span>' +
+                '</div>' +
+              '</div>' +
+              '<div class="space-y-1.5 border-t border-slate-100 pt-3 text-xs text-[#64748B]">' +
+                '<p><span class="font-semibold text-[#1E293B]">Kontak:</span> ' + escapeHtml(mitra ? mitra.contact : '-') + '</p>' +
+                '<p><span class="font-semibold text-[#1E293B]">Alamat:</span> ' + escapeHtml(mitra ? mitra.address : '-') + '</p>' +
+                '<p><span class="font-semibold text-[#1E293B]">Tarif Komisi Aktif:</span> <span class="tabular-nums font-bold text-[#00A884]">' + (mitra ? mitra.commissionRate : 15) + '%</span></p>' +
+              '</div>' +
+              '<div class="rounded-xl bg-[#F8FAFC] p-3 text-xs">' +
+                '<p class="font-semibold text-[#1E293B]">Pemasok Konsinyasi</p>' +
+                '<p class="mt-0.5 text-[#64748B]">' + escapeHtml(bp.name) + ' (' + escapeHtml(bp.ownerName) + ')</p>' +
+                '<p class="mt-1 font-medium text-[#1E293B] tabular-nums">Rekening: ' + escapeHtml(bp.bankAccount) + '</p>' +
+              '</div>' +
+            '</div>';
+        } else {
+          contentHtml =
+            '<form onsubmit="KM.saveProfile(event)" class="space-y-3.5 rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-sm">' +
+              '<div class="flex items-center gap-3 border-b border-slate-100 pb-3">' +
+                '<div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E6F8F3] text-sm font-bold text-[#00A884]">' + escapeHtml(getMonogram(bp.name)) + '</div>' +
+                '<div><h3 class="text-sm font-bold text-[#1E293B]">' + escapeHtml(bp.ownerName) + '</h3><p class="text-[11px] text-[#64748B]">Pemilik Usaha</p></div>' +
+              '</div>' +
+              '<div>' +
+                '<label class="mb-1 flex items-center gap-1.5 text-xs font-semibold text-[#1E293B]"><i data-lucide="building-2" class="h-3.5 w-3.5 text-[#64748B]"></i>Nama Usaha</label>' +
+                '<input id="prof-name" type="text" value="' + escapeHtml(bp.name) + '" class="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs text-[#1E293B] outline-none focus:border-[#00A884] focus:bg-white" />' +
+              '</div>' +
+              '<div>' +
+                '<label class="mb-1 flex items-center gap-1.5 text-xs font-semibold text-[#1E293B]"><i data-lucide="user" class="h-3.5 w-3.5 text-[#64748B]"></i>Nama Pemilik</label>' +
+                '<input id="prof-owner" type="text" value="' + escapeHtml(bp.ownerName) + '" class="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs text-[#1E293B] outline-none focus:border-[#00A884] focus:bg-white" />' +
+              '</div>' +
+              '<div>' +
+                '<label class="mb-1 flex items-center gap-1.5 text-xs font-semibold text-[#1E293B]"><i data-lucide="mail" class="h-3.5 w-3.5 text-[#64748B]"></i>Email Usaha</label>' +
+                '<input id="prof-email" type="email" value="' + escapeHtml(bp.email) + '" class="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs text-[#1E293B] outline-none focus:border-[#00A884] focus:bg-white" />' +
+              '</div>' +
+              '<div>' +
+                '<label class="mb-1 flex items-center gap-1.5 text-xs font-semibold text-[#1E293B]"><i data-lucide="banknote" class="h-3.5 w-3.5 text-[#64748B]"></i>Rekening Pembayaran (Kop Bukti Tagihan)</label>' +
+                '<input id="prof-bank" type="text" value="' + escapeHtml(bp.bankAccount) + '" class="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs text-[#1E293B] outline-none focus:border-[#00A884] focus:bg-white tabular-nums" />' +
+              '</div>' +
+              '<button type="submit" class="w-full rounded-xl bg-[#00A884] py-2.5 text-xs font-bold text-white hover:bg-[#008F70]">Simpan Perubahan</button>' +
+            '</form>';
+        }
+
+        return (
+          '<div>' +
+            '<div class="sticky top-0 z-10 flex items-center gap-2 border-b border-[#E2E8F0] bg-white px-4 py-3">' +
+              '<button type="button" onclick="KM.goScreen(\'P-03\')" class="rounded-lg p-1.5 text-[#1E293B] hover:bg-slate-100"><i data-lucide="arrow-left" class="h-4 w-4"></i></button>' +
+              '<h2 class="text-sm font-bold text-[#1E293B]">' + (isMitra ? 'Profil Mitra' : 'Profil &amp; Usaha') + '</h2>' +
+            '</div>' +
+            '<div class="space-y-4 p-4">' +
+              contentHtml +
+              '<button type="button" onclick="KM.logout()" class="flex w-full items-center justify-center gap-2 rounded-2xl border border-rose-200 bg-white py-3 text-xs font-bold text-rose-600 shadow-sm hover:bg-rose-50"><i data-lucide="log-out" class="h-4 w-4"></i>Keluar dari Akun</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      // Bottom Navbar Putih Flat Bersih ala majoo Lite
+      function renderBottomNav() {
+        var isOwner = state.role === 'owner';
+        function navBtn(targetScreen, icon, label) {
+          var active = state.screen === targetScreen;
+          return (
+            '<button type="button" onclick="KM.goScreen(\'' + targetScreen + '\')" class="relative flex flex-col items-center justify-center gap-1 py-2 text-[11px] font-medium transition-colors ' + (active ? 'font-semibold text-[#00A884]' : 'text-[#94A3B8] hover:text-[#475569]') + '">' +
+              '<i data-lucide="' + icon + '" class="h-5 w-5"></i>' +
+              '<span>' + label + '</span>' +
+            '</button>'
+          );
+        }
+        return (
+          '<nav class="no-print shrink-0 border-t border-[#E2E8F0] bg-white px-2 pb-1.5 pt-0.5 shadow-[0_-2px_10px_rgba(15,23,42,0.03)]">' +
+            '<div class="grid ' + (isOwner ? 'grid-cols-4' : 'grid-cols-3') + '">' +
+              navBtn('P-03', 'home', 'Beranda') +
+              (isOwner ? navBtn('P-04', 'store', 'Mitra') : '') +
+              navBtn('P-06', 'package', 'Stok') +
+              navBtn('P-07', 'receipt-text', 'Tagihan') +
+            '</div>' +
+          '</nav>'
+        );
+      }
+
+      function renderOverlay() {
+        var sheet = state.activeSheet;
+        if (!sheet) return '';
+
+        if (sheet.type === 'O-05') {
+          var period = state.data.periods.find(function (p) { return p.id === sheet.periodId; });
+          return (
+            '<div class="no-print absolute inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-5">' +
+              '<div class="w-full rounded-2xl bg-white p-5 shadow-xl">' +
+                '<div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E6F8F3] text-[#00A884]"><i data-lucide="lock" class="h-6 w-6"></i></div>' +
+                '<h3 class="text-center text-base font-bold text-[#1E293B]">Kunci Periode ' + escapeHtml(period ? period.label : '') + '?</h3>' +
+                '<p class="mt-2 text-center text-xs leading-relaxed text-[#64748B]">Mengunci periode bersifat <strong class="text-[#1E293B]">permanen</strong>. Seluruh transaksi penjualan di rentang <span class="tabular-nums font-medium text-[#1E293B]">' + formatDate(period ? period.startDate : '') + ' – ' + formatDate(period ? period.endDate : '') + '</span> tidak dapat lagi ditambah, diubah, atau dibatalkan.</p>' +
+                '<div class="mt-5 grid grid-cols-2 gap-2.5">' +
+                  '<button type="button" onclick="KM.closeSheet()" class="rounded-xl border border-[#E2E8F0] bg-white py-2.5 text-xs font-bold text-[#1E293B] hover:bg-slate-50">Batal</button>' +
+                  '<button type="button" onclick="KM.confirmFinalize(\'' + sheet.periodId + '\')" class="rounded-xl bg-[#00A884] py-2.5 text-xs font-bold text-white hover:bg-[#008F70]">Ya, Kunci Periode</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>'
+          );
+        }
+
+        var inner = '';
+
+        if (sheet.type === 'O-01') {
+          var isEditRate = sheet.mode === 'editRate';
+          var isEditMitra = sheet.mode === 'editMitra';
+          var targetMitra = state.data.mitras.find(function (m) { return m.id === sheet.mitraId; });
+          var sheetTitle = isEditRate ? 'Ubah Tarif Komisi' : (isEditMitra ? 'Edit Data Mitra' : 'Tambah Mitra Baru');
+
+          inner =
+            '<form onsubmit="KM.submitO01(event)" class="space-y-3.5">' +
+              '<div class="flex items-center justify-between">' +
+                '<h3 class="text-base font-bold text-[#1E293B]">' + sheetTitle + '</h3>' +
+                '<button type="button" onclick="KM.closeSheet()" class="rounded-lg p-1 text-[#64748B]"><i data-lucide="x" class="h-4 w-4"></i></button>' +
+              '</div>' +
+              ((isEditRate || isEditMitra)
+                ? '<div class="flex items-start gap-2 rounded-xl border border-[#B2ECE0] bg-[#E6F8F3] p-3 text-xs text-[#008F70]"><i data-lucide="info" class="mt-0.5 h-4 w-4 shrink-0"></i><p class="leading-relaxed">Perubahan tarif hanya berlaku untuk transaksi baru dan tidak mengubah transaksi lama yang sudah tercatat.</p></div>'
+                : '') +
+              '<div id="sheet-error-box">' + renderErrorBanner(state.sheetError) + '</div>' +
+              (isEditRate
+                ? '<div>' +
+                    '<p class="mb-2 text-xs font-semibold text-[#64748B]">Mitra: <span class="text-[#1E293B]">' + escapeHtml(targetMitra ? targetMitra.name : '') + '</span></p>' +
+                    '<label class="mb-1 block text-xs font-semibold text-[#1E293B]">Tarif Komisi Baru (%)</label>' +
+                    '<input id="o01-rate" type="number" min="0" max="100" value="' + (targetMitra ? targetMitra.commissionRate : 15) + '" class="w-full rounded-xl border border-[#E2E8F0] px-3 py-2.5 text-xs tabular-nums outline-none focus:border-[#00A884]" />' +
+                  '</div>'
+                : '<div><label class="mb-1 block text-xs font-semibold text-[#1E293B]">Nama Toko Mitra</label><input id="o01-name" type="text" value="' + escapeHtml(isEditMitra && targetMitra ? targetMitra.name : '') + '" placeholder="Contoh: Toko Camilan Nusantara" class="w-full rounded-xl border border-[#E2E8F0] px-3 py-2.5 text-xs outline-none focus:border-[#00A884]" /></div>' +
+                  '<div class="grid grid-cols-2 gap-2.5">' +
+                    '<div><label class="mb-1 block text-xs font-semibold text-[#1E293B]">Kontak / WA</label><input id="o01-contact" type="text" value="' + escapeHtml(isEditMitra && targetMitra ? targetMitra.contact : '') + '" placeholder="0812-xxxx-xxxx" class="w-full rounded-xl border border-[#E2E8F0] px-3 py-2.5 text-xs tabular-nums outline-none focus:border-[#00A884]" /></div>' +
+                    '<div><label class="mb-1 block text-xs font-semibold text-[#1E293B]">Tarif Komisi (%)</label><input id="o01-rate" type="number" min="0" max="100" value="' + (isEditMitra && targetMitra ? targetMitra.commissionRate : 15) + '" class="w-full rounded-xl border border-[#E2E8F0] px-3 py-2.5 text-xs tabular-nums outline-none focus:border-[#00A884]" /></div>' +
+                  '</div>' +
+                  '<div><label class="mb-1 block text-xs font-semibold text-[#1E293B]">Alamat Toko</label><input id="o01-address" type="text" value="' + escapeHtml(isEditMitra && targetMitra ? targetMitra.address : '') + '" placeholder="Jl. Asia Afrika No. 10, Bandung" class="w-full rounded-xl border border-[#E2E8F0] px-3 py-2.5 text-xs outline-none focus:border-[#00A884]" /></div>') +
+              '<button type="submit" class="w-full rounded-xl bg-[#00A884] py-3 text-xs font-bold text-white hover:bg-[#008F70]">' + (isEditRate ? 'Simpan Tarif Baru' : (isEditMitra ? 'Simpan Perubahan Mitra' : 'Simpan Mitra')) + '</button>' +
+            '</form>';
+        }
+
+        if (sheet.type === 'O-09') {
+          var editProd = state.data.products.find(function (p) { return p.id === sheet.productId; });
+          if (editProd) {
+            var editProdMitra = state.data.mitras.find(function (m) { return m.id === editProd.mitraId; });
+            inner =
+              '<form onsubmit="KM.submitO09(event)" class="space-y-3.5">' +
+                '<div class="flex items-center justify-between">' +
+                  '<h3 class="text-base font-bold text-[#1E293B]">Edit Barang Titipan</h3>' +
+                  '<button type="button" onclick="KM.closeSheet()" class="rounded-lg p-1 text-[#64748B]"><i data-lucide="x" class="h-4 w-4"></i></button>' +
+                '</div>' +
+                '<div class="flex items-start gap-2 rounded-xl border border-[#B2ECE0] bg-[#E6F8F3] p-3 text-xs text-[#008F70]">' +
+                  '<i data-lucide="info" class="mt-0.5 h-4 w-4 shrink-0"></i>' +
+                  '<p class="leading-relaxed">Perubahan harga hanya berlaku untuk transaksi baru dan tidak mengubah tarif terkunci transaksi lama.</p>' +
+                '</div>' +
+                '<div id="sheet-error-box">' + renderErrorBanner(state.sheetError) + '</div>' +
+                '<div class="rounded-xl bg-[#F8FAFC] px-3 py-2 text-xs text-[#64748B]">' +
+                  'Mitra: <span class="font-semibold text-[#1E293B]">' + escapeHtml(editProdMitra ? editProdMitra.name : '-') + '</span>' +
+                '</div>' +
+                '<div>' +
+                  '<label class="mb-1 block text-xs font-semibold text-[#1E293B]">Nama Barang</label>' +
+                  '<input id="o09-name" type="text" value="' + escapeHtml(editProd.name) + '" class="w-full rounded-xl border border-[#E2E8F0] px-3 py-2.5 text-xs outline-none focus:border-[#00A884]" />' +
+                '</div>' +
+                '<div>' +
+                  '<label class="mb-1 block text-xs font-semibold text-[#1E293B]">Harga Satuan Master (Rp)</label>' +
+                  '<input id="o09-price" type="number" min="100" step="500" value="' + editProd.hargaSatuan + '" class="w-full rounded-xl border border-[#E2E8F0] px-3 py-2.5 text-xs tabular-nums outline-none focus:border-[#00A884]" />' +
+                '</div>' +
+                '<button type="submit" class="w-full rounded-xl bg-[#00A884] py-3 text-xs font-bold text-white hover:bg-[#008F70]">Simpan Perubahan Barang</button>' +
+              '</form>';
+          }
+        }
+
+        if (sheet.type === 'O-02') {
+          var isRetur = sheet.mode === 'retur';
+          var prod = state.data.products.find(function (p) { return p.id === sheet.productId; });
+          var stats = prod ? getProductStats(prod.id) : null;
+          var defMitraId = sheet.mitraId || (state.data.mitras[0] ? state.data.mitras[0].id : '');
+          var mitraOpts = state.data.mitras.map(function (m) {
+            return '<option value="' + m.id + '" ' + (m.id === defMitraId ? 'selected' : '') + '>' + escapeHtml(m.name) + ' (Komisi ' + m.commissionRate + '%)</option>';
+          }).join('');
+
+          inner =
+            '<form onsubmit="KM.submitO02(event)" class="space-y-3.5">' +
+              '<div class="flex items-center justify-between">' +
+                '<h3 class="text-base font-bold text-[#1E293B]">' + (isRetur ? 'Catat Retur Barang' : 'Penitipan Barang Baru') + '</h3>' +
+                '<button type="button" onclick="KM.closeSheet()" class="rounded-lg p-1 text-[#64748B]"><i data-lucide="x" class="h-4 w-4"></i></button>' +
+              '</div>' +
+              '<div id="sheet-error-box">' + renderErrorBanner(state.sheetError) + '</div>' +
+              (isRetur
+                ? '<div class="rounded-xl bg-[#F8FAFC] p-3 text-xs"><p class="font-bold text-[#1E293B]">' + escapeHtml(prod ? prod.name : '') + '</p><p class="mt-1 text-[#64748B]">Batas maksimal retur (Sisa Stok): <span class="font-bold text-[#1E293B] tabular-nums">' + (stats ? stats.sisa : 0) + ' bungkus</span></p></div>' +
+                  '<div class="grid grid-cols-2 gap-2.5">' +
+                    '<div><label class="mb-1 block text-xs font-semibold text-[#1E293B]">Jumlah Retur (bks)</label><input id="o02-qty" type="number" min="1" value="1" class="w-full rounded-xl border border-[#E2E8F0] px-3 py-2.5 text-xs tabular-nums outline-none focus:border-[#00A884]" /></div>' +
+                    '<div><label class="mb-1 block text-xs font-semibold text-[#1E293B]">Tanggal Retur</label><input id="o02-date" type="date" value="2026-12-20" class="w-full rounded-xl border border-[#E2E8F0] px-3 py-2.5 text-xs tabular-nums outline-none focus:border-[#00A884]" /></div>' +
+                  '</div>' +
+                  '<div><label class="mb-1 block text-xs font-semibold text-[#1E293B]">Alasan Retur (Opsional)</label><input id="o02-reason" type="text" placeholder="Contoh: Kemasan rusak / mendekati masa simpan" class="w-full rounded-xl border border-[#E2E8F0] px-3 py-2.5 text-xs outline-none focus:border-[#00A884]" /></div>'
+                : '<div><label class="mb-1 block text-xs font-semibold text-[#1E293B]">Pilih Mitra</label><select id="o02-mitra" class="w-full rounded-xl border border-[#E2E8F0] bg-white px-3 py-2.5 text-xs outline-none focus:border-[#00A884]">' + mitraOpts + '</select></div>' +
+                  '<div><label class="mb-1 block text-xs font-semibold text-[#1E293B]">Nama Produk Camilan</label><input id="o02-name" type="text" placeholder="Contoh: Keripik Tempe Renyah 150g" class="w-full rounded-xl border border-[#E2E8F0] px-3 py-2.5 text-xs outline-none focus:border-[#00A884]" /></div>' +
+                  '<div class="grid grid-cols-2 gap-2.5">' +
+                    '<div><label class="mb-1 block text-xs font-semibold text-[#1E293B]">Harga Satuan (Rp)</label><input id="o02-price" type="number" min="100" step="500" value="20000" class="w-full rounded-xl border border-[#E2E8F0] px-3 py-2.5 text-xs tabular-nums outline-none focus:border-[#00A884]" /></div>' +
+                    '<div><label class="mb-1 block text-xs font-semibold text-[#1E293B]">Jumlah Titip (bks)</label><input id="o02-qty" type="number" min="1" value="50" class="w-full rounded-xl border border-[#E2E8F0] px-3 py-2.5 text-xs tabular-nums outline-none focus:border-[#00A884]" /></div>' +
+                  '</div>' +
+                  '<div><label class="mb-1 block text-xs font-semibold text-[#1E293B]">Tanggal Titip</label><input id="o02-date" type="date" value="2026-12-20" class="w-full rounded-xl border border-[#E2E8F0] px-3 py-2.5 text-xs tabular-nums outline-none focus:border-[#00A884]" /></div>') +
+              '<button type="submit" class="w-full rounded-xl bg-[#00A884] py-3 text-xs font-bold text-white hover:bg-[#008F70]">' + (isRetur ? 'Simpan Retur' : 'Simpan Penitipan') + '</button>' +
+            '</form>';
+        }
+
+        if (sheet.type === 'O-03') {
+          var selMitraId = sheet.mitraId || (state.data.mitras[0] ? state.data.mitras[0].id : '');
+          var filteredProds = state.data.products.filter(function (p) { return p.mitraId === selMitraId; });
+          var selProdId = sheet.productId && filteredProds.some(function (p) { return p.id === sheet.productId; })
+            ? sheet.productId
+            : (filteredProds[0] ? filteredProds[0].id : '');
+
+          var mitraOptions = state.data.mitras.map(function (m) {
+            return '<option value="' + m.id + '" ' + (m.id === selMitraId ? 'selected' : '') + '>' + escapeHtml(m.name) + ' (Komisi ' + m.commissionRate + '%)</option>';
+          }).join('');
+
+          var prodOptions = filteredProds.map(function (p) {
+            var st = getProductStats(p.id);
+            return '<option value="' + p.id + '" ' + (p.id === selProdId ? 'selected' : '') + '>' + escapeHtml(p.name) + ' — Sisa: ' + st.sisa + ' bks (' + formatRupiah(p.hargaSatuan) + ')</option>';
+          }).join('');
+
+          var selProd = state.data.products.find(function (p) { return p.id === selProdId; });
+          var selMitra = state.data.mitras.find(function (m) { return m.id === selMitraId; });
+          var selStats = selProd ? getProductStats(selProd.id) : null;
+
+          inner =
+            '<form onsubmit="KM.submitO03(event)" class="space-y-3.5">' +
+              '<div class="flex items-center justify-between">' +
+                '<h3 class="text-base font-bold text-[#1E293B]">Catat Penjualan</h3>' +
+                '<button type="button" onclick="KM.closeSheet()" class="rounded-lg p-1 text-[#64748B]"><i data-lucide="x" class="h-4 w-4"></i></button>' +
+              '</div>' +
+              '<div class="flex items-start gap-2 rounded-xl border border-[#B2ECE0] bg-[#E6F8F3] p-3 text-xs text-[#008F70]"><i data-lucide="info" class="mt-0.5 h-4 w-4 shrink-0"></i><p class="leading-relaxed">Harga satuan dan tarif komisi akan dikunci otomatis saat transaksi disimpan agar tidak berubah oleh edit master.</p></div>' +
+              '<div id="sheet-error-box">' + renderErrorBanner(state.sheetError) + '</div>' +
+              (state.data.mitras.length === 0
+                ? '<p class="text-xs text-[#64748B]">Belum ada mitra dan produk titipan untuk dicatat penjualannya.</p>'
+                : '<div><label class="mb-1 block text-xs font-semibold text-[#1E293B]">Pilih Mitra</label><select id="o03-mitra" onchange="KM.onSaleMitraChange(this.value)" class="w-full rounded-xl border border-[#E2E8F0] bg-white px-3 py-2.5 text-xs outline-none focus:border-[#00A884]">' + mitraOptions + '</select></div>' +
+                  '<div><label class="mb-1 block text-xs font-semibold text-[#1E293B]">Pilih Produk</label>' +
+                    (filteredProds.length === 0
+                      ? '<p class="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs text-[#64748B]">Belum ada barang titipan pada mitra ini.</p>'
+                      : '<select id="o03-product" onchange="KM.onSaleProductChange(this.value)" class="w-full rounded-xl border border-[#E2E8F0] bg-white px-3 py-2.5 text-xs outline-none focus:border-[#00A884]">' + prodOptions + '</select>') +
+                  '</div>' +
+                  (selProd && selMitra
+                    ? '<div id="o03-info-box" class="rounded-xl bg-[#F8FAFC] p-3 text-xs">' +
+                        '<div class="flex justify-between"><span class="text-[#64748B]">Sisa Stok Produk</span><span class="font-bold text-[#1E293B] tabular-nums">' + (selStats ? selStats.sisa : 0) + ' bungkus</span></div>' +
+                        '<div class="mt-1 flex justify-between"><span class="text-[#64748B]">Harga / Komisi Terkunci</span><span class="font-semibold text-[#00A884] tabular-nums">' + formatRupiah(selProd.hargaSatuan) + ' / ' + selMitra.commissionRate + '%</span></div>' +
+                      '</div>'
+                    : '') +
+                  '<div class="grid grid-cols-2 gap-2.5">' +
+                    '<div><label class="mb-1 block text-xs font-semibold text-[#1E293B]">Jumlah Terjual (bks)</label><input id="o03-qty" type="number" min="1" value="5" class="w-full rounded-xl border border-[#E2E8F0] px-3 py-2.5 text-xs tabular-nums outline-none focus:border-[#00A884]" /></div>' +
+                    '<div><label class="mb-1 block text-xs font-semibold text-[#1E293B]">Tanggal Transaksi</label><input id="o03-date" type="date" value="2026-12-20" class="w-full rounded-xl border border-[#E2E8F0] px-3 py-2.5 text-xs tabular-nums outline-none focus:border-[#00A884]" /></div>' +
+                  '</div>' +
+                  '<button type="submit" ' + (filteredProds.length === 0 ? 'disabled' : '') + ' class="w-full rounded-xl bg-[#00A884] py-3 text-xs font-bold text-white hover:bg-[#008F70] disabled:opacity-50">Simpan Penjualan</button>') +
+            '</form>';
+        }
+
+        if (sheet.type === 'O-04') {
+          var pMitraId = sheet.mitraId || (state.data.mitras[0] ? state.data.mitras[0].id : '');
+          var mOpts = state.data.mitras.map(function (m) {
+            return '<option value="' + m.id + '" ' + (m.id === pMitraId ? 'selected' : '') + '>' + escapeHtml(m.name) + '</option>';
+          }).join('');
+
+          inner =
+            '<form onsubmit="KM.submitO04(event)" class="space-y-3.5">' +
+              '<div class="flex items-center justify-between">' +
+                '<h3 class="text-base font-bold text-[#1E293B]">Buat Periode (Draf)</h3>' +
+                '<button type="button" onclick="KM.closeSheet()" class="rounded-lg p-1 text-[#64748B]"><i data-lucide="x" class="h-4 w-4"></i></button>' +
+              '</div>' +
+              '<div id="sheet-error-box">' + renderErrorBanner(state.sheetError) + '</div>' +
+              (state.data.mitras.length === 0
+                ? '<p class="text-xs text-[#64748B]">Belum ada mitra terdaftar.</p>'
+                : '<div><label class="mb-1 block text-xs font-semibold text-[#1E293B]">Pilih Mitra</label><select id="o04-mitra" class="w-full rounded-xl border border-[#E2E8F0] bg-white px-3 py-2.5 text-xs outline-none focus:border-[#00A884]">' + mOpts + '</select></div>' +
+                  '<div class="grid grid-cols-2 gap-2.5">' +
+                    '<div><label class="mb-1 block text-xs font-semibold text-[#1E293B]">Tanggal Mulai</label><input id="o04-start" type="date" value="2026-12-20" class="w-full rounded-xl border border-[#E2E8F0] px-3 py-2.5 text-xs tabular-nums outline-none focus:border-[#00A884]" /></div>' +
+                    '<div><label class="mb-1 block text-xs font-semibold text-[#1E293B]">Tanggal Selesai</label><input id="o04-end" type="date" value="2026-12-31" class="w-full rounded-xl border border-[#E2E8F0] px-3 py-2.5 text-xs tabular-nums outline-none focus:border-[#00A884]" /></div>' +
+                  '</div>' +
+                  '<div><label class="mb-1 block text-xs font-semibold text-[#1E293B]">Label Periode (Opsional)</label><input id="o04-label" type="text" placeholder="Contoh: Akhir Des 2026" class="w-full rounded-xl border border-[#E2E8F0] px-3 py-2.5 text-xs outline-none focus:border-[#00A884]" /></div>' +
+                  '<button type="submit" class="w-full rounded-xl bg-[#00A884] py-3 text-xs font-bold text-white hover:bg-[#008F70]">Buat Periode Draf</button>') +
+            '</form>';
+        }
+
+        if (sheet.type === 'O-06') {
+          var payPeriod = state.data.periods.find(function (p) { return p.id === sheet.periodId; });
+          var paySum = payPeriod ? getPeriodSummary(payPeriod) : null;
+          if (payPeriod && paySum) {
+            var defaultPay = Math.round(paySum.sisaTagihan / 2) || paySum.sisaTagihan;
+            inner =
+              '<form onsubmit="KM.submitO06(event)" class="space-y-3.5">' +
+                '<div class="flex items-center justify-between">' +
+                  '<h3 class="text-base font-bold text-[#1E293B]">Catat Setoran Pembayaran</h3>' +
+                  '<button type="button" onclick="KM.closeSheet()" class="rounded-lg p-1 text-[#64748B]"><i data-lucide="x" class="h-4 w-4"></i></button>' +
+                '</div>' +
+                '<div class="flex items-center justify-between rounded-xl bg-[#E6F8F3] p-3 text-xs">' +
+                  '<span class="font-medium text-[#008F70]">Sisa Tagihan Saat Ini</span>' +
+                  '<span class="font-bold text-[#00A884] tabular-nums">' + formatRupiah(paySum.sisaTagihan) + '</span>' +
+                '</div>' +
+                '<div id="sheet-error-box">' + renderErrorBanner(state.sheetError) + '</div>' +
+                '<div>' +
+                  '<div class="mb-1 flex items-center justify-between">' +
+                    '<label class="text-xs font-semibold text-[#1E293B]">Nominal Bayar (Rp)</label>' +
+                    '<button type="button" onclick="KM.fillFullPayment(' + paySum.sisaTagihan + ', \'' + escapeHtml(payPeriod.label) + '\')" class="rounded-lg bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-[#047857] hover:bg-emerald-100">Bayar Lunas</button>' +
+                  '</div>' +
+                  '<input id="o06-amount" type="number" min="1" value="' + defaultPay + '" class="w-full rounded-xl border border-[#E2E8F0] px-3 py-2.5 text-xs tabular-nums outline-none focus:border-[#00A884]" />' +
+                '</div>' +
+                '<div><label class="mb-1 block text-xs font-semibold text-[#1E293B]">Tanggal Bayar</label><input id="o06-date" type="date" value="2026-12-20" class="w-full rounded-xl border border-[#E2E8F0] px-3 py-2.5 text-xs tabular-nums outline-none focus:border-[#00A884]" /></div>' +
+                '<div><label class="mb-1 block text-xs font-semibold text-[#1E293B]">Keterangan Transfer</label><input id="o06-note" type="text" value="Transfer BCA" placeholder="Contoh: Transfer BCA - Tahap 2" class="w-full rounded-xl border border-[#E2E8F0] px-3 py-2.5 text-xs outline-none focus:border-[#00A884]" /></div>' +
+                '<button type="submit" class="w-full rounded-xl bg-[#00A884] py-3 text-xs font-bold text-white hover:bg-[#008F70]">Simpan Pembayaran</button>' +
+              '</form>';
+          }
+        }
+
+        if (sheet.type === 'O-07') {
+          var fMitraOpts = '<option value="ALL">Semua Mitra</option>' + state.data.mitras.map(function (m) {
+            return '<option value="' + m.id + '" ' + (state.advancedFilter.mitraId === m.id ? 'selected' : '') + '>' + escapeHtml(m.name) + '</option>';
+          }).join('');
+
+          inner =
+            '<div class="space-y-3.5">' +
+              '<div class="flex items-center justify-between">' +
+                '<h3 class="text-base font-bold text-[#1E293B]">Filter Data</h3>' +
+                '<button type="button" onclick="KM.closeSheet()" class="rounded-lg p-1 text-[#64748B]"><i data-lucide="x" class="h-4 w-4"></i></button>' +
+              '</div>' +
+              (state.role === 'owner'
+                ? '<div><label class="mb-1 block text-xs font-semibold text-[#1E293B]">Mitra</label><select id="o07-mitra" class="w-full rounded-xl border border-[#E2E8F0] bg-white px-3 py-2.5 text-xs outline-none focus:border-[#00A884]">' + fMitraOpts + '</select></div>'
+                : '') +
+              '<div class="grid grid-cols-2 gap-2.5">' +
+                '<div><label class="mb-1 block text-xs font-semibold text-[#1E293B]">Dari Tanggal</label><input id="o07-start" type="date" value="' + escapeHtml(state.advancedFilter.startDate) + '" class="w-full rounded-xl border border-[#E2E8F0] px-3 py-2.5 text-xs tabular-nums outline-none focus:border-[#00A884]" /></div>' +
+                '<div><label class="mb-1 block text-xs font-semibold text-[#1E293B]">Sampai Tanggal</label><input id="o07-end" type="date" value="' + escapeHtml(state.advancedFilter.endDate) + '" class="w-full rounded-xl border border-[#E2E8F0] px-3 py-2.5 text-xs tabular-nums outline-none focus:border-[#00A884]" /></div>' +
+              '</div>' +
+              '<div class="grid grid-cols-2 gap-2.5 pt-1">' +
+                '<button type="button" onclick="KM.resetFilter()" class="rounded-xl border border-[#E2E8F0] bg-white py-2.5 text-xs font-bold text-[#1E293B] hover:bg-slate-50">Reset</button>' +
+                '<button type="button" onclick="KM.applyFilter()" class="rounded-xl bg-[#00A884] py-2.5 text-xs font-bold text-white hover:bg-[#008F70]">Terapkan</button>' +
+              '</div>' +
+            '</div>';
+        }
+
+        if (sheet.type === 'O-08') {
+          var mProd = state.data.products.find(function (p) { return p.id === sheet.productId; });
+          if (mProd) {
+            var mMitra = state.data.mitras.find(function (m) { return m.id === mProd.mitraId; });
+            var mStats = getProductStats(mProd.id);
+            var isOwnerMode = state.role === 'owner';
+            var events = [
+              {
+                date: mProd.tanggalTitip,
+                kind: 'MASUK',
+                label: 'Stok Masuk (Titip Awal)',
+                delta: mProd.stokTitip,
+                note: 'Harga satuan ' + formatRupiah(mProd.hargaSatuan)
+              }
+            ];
+            state.data.transactions.filter(function (t) { return t.productId === mProd.id; }).forEach(function (t) {
+              events.push({
+                date: t.tanggal,
+                kind: 'JUAL',
+                label: 'Penjualan',
+                delta: -t.qty,
+                note: 'Harga terkunci ' + formatRupiah(t.hargaSatuanSnapshot) + ' / bungkus'
+              });
+            });
+            state.data.returs.filter(function (r) { return r.productId === mProd.id; }).forEach(function (r) {
+              events.push({
+                returId: r.id,
+                qtyRaw: r.qty,
+                date: r.tanggal,
+                kind: 'RETUR',
+                label: 'Retur Barang',
+                delta: -r.qty,
+                note: r.alasan || 'Tanpa keterangan alasan'
+              });
+            });
+            events.sort(function (a, b) { return a.date.localeCompare(b.date); });
+
+            var running = 0;
+            var evHtml = events.map(function (ev) {
+              running += ev.delta;
+              var isPos = ev.delta > 0;
+              var bColor = ev.kind === 'MASUK' ? 'bg-teal-50 text-[#0F766E]' : (ev.kind === 'JUAL' ? 'bg-emerald-50 text-[#047857]' : 'bg-rose-50 text-[#BE123C]');
+              var isConfirming = isOwnerMode && ev.kind === 'RETUR' && state.confirmCancelReturId === ev.returId;
+
+              var returActionHtml = '';
+              if (isOwnerMode && ev.kind === 'RETUR') {
+                if (isConfirming) {
+                  returActionHtml =
+                    '<div class="mt-2 flex items-center justify-between gap-2 rounded-xl border border-rose-200 bg-rose-50 px-2.5 py-2">' +
+                      '<span class="text-[11px] font-medium text-rose-700">Batalkan retur ' + ev.qtyRaw + ' bks?</span>' +
+                      '<div class="flex items-center gap-1.5">' +
+                        '<button type="button" onclick="KM.cancelConfirmRetur()" class="rounded-lg border border-rose-200 bg-white px-2 py-1 text-[10px] font-semibold text-[#1E293B]">Tidak</button>' +
+                        '<button type="button" onclick="KM.confirmDeleteRetur(\'' + ev.returId + '\')" class="rounded-lg bg-rose-600 px-2 py-1 text-[10px] font-semibold text-white hover:bg-rose-700">Ya, Batalkan</button>' +
+                      '</div>' +
+                    '</div>';
+                } else {
+                  returActionHtml =
+                    '<div class="mt-1.5">' +
+                      '<button type="button" onclick="KM.askDeleteRetur(\'' + ev.returId + '\')" class="inline-flex items-center gap-1 rounded-lg bg-rose-50 px-2 py-0.5 text-[10px] font-semibold text-rose-600 transition hover:bg-rose-100">' +
+                        '<i data-lucide="trash-2" class="h-3 w-3"></i>Batalkan' +
+                      '</button>' +
+                    '</div>';
+                }
+              }
+
+              return (
+                '<div class="py-2.5">' +
+                  '<div class="flex items-start justify-between gap-2">' +
+                    '<div class="min-w-0 flex-1">' +
+                      '<div class="flex items-center gap-1.5">' +
+                        '<span class="rounded px-1.5 py-0.5 text-[9px] font-bold ' + bColor + '">' + ev.kind + '</span>' +
+                        '<span class="tabular-nums text-[11px] text-[#64748B]">' + formatDate(ev.date) + '</span>' +
+                      '</div>' +
+                      '<p class="mt-0.5 text-xs font-semibold text-[#1E293B]">' + escapeHtml(ev.label) + '</p>' +
+                      '<p class="text-[11px] text-[#64748B]">' + escapeHtml(ev.note) + '</p>' +
+                      returActionHtml +
+                    '</div>' +
+                    '<div class="text-right">' +
+                      '<p class="text-xs font-bold tabular-nums ' + (isPos ? 'text-[#00A884]' : 'text-[#1E293B]') + '">' + (isPos ? '+' + ev.delta : ev.delta) + ' bks</p>' +
+                      '<p class="text-[10px] text-[#64748B] tabular-nums">Stok: ' + running + '</p>' +
+                    '</div>' +
+                  '</div>' +
+                '</div>'
+              );
+            }).join('');
+
+            inner =
+              '<div class="space-y-3.5">' +
+                '<div class="flex items-start justify-between gap-2">' +
+                  '<div>' +
+                    '<h3 class="text-base font-bold text-[#1E293B]">Riwayat Stok</h3>' +
+                    '<p class="text-xs text-[#64748B]">' + escapeHtml(mProd.name) + ' • ' + escapeHtml(mMitra ? mMitra.name : '') + '</p>' +
+                  '</div>' +
+                  '<button type="button" onclick="KM.closeSheet()" class="rounded-lg p-1 text-[#64748B]"><i data-lucide="x" class="h-4 w-4"></i></button>' +
+                '</div>' +
+                '<div class="divide-y divide-slate-100 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-1">' + evHtml + '</div>' +
+                '<div class="flex items-center justify-between rounded-xl bg-[#E6F8F3] px-4 py-3 text-xs">' +
+                  '<span class="font-bold text-[#008F70]">Sisa Stok Saat Ini</span>' +
+                  '<span class="text-sm font-bold text-[#00A884] tabular-nums">' + mStats.sisa + ' bungkus</span>' +
+                '</div>' +
+              '</div>';
+          }
+        }
+
+        return (
+          '<div class="no-print absolute inset-0 z-50 flex flex-col justify-end bg-slate-900/45">' +
+            '<div class="flex-1" onclick="KM.closeSheet()"></div>' +
+            '<div class="max-h-[85%] w-full overflow-y-auto rounded-t-3xl bg-white p-5 shadow-2xl">' +
+              '<div class="mx-auto mb-3 h-1 w-10 rounded-full bg-slate-200"></div>' +
+              inner +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      function render() {
+        renderPresentationPanel();
+
+        var phone = document.getElementById('phone-frame');
+        if (!phone) return;
+
+        var toastHtml = '';
+        if (state.toast) {
+          var tBg = state.toast.tone === 'error' ? 'bg-rose-600' : (state.toast.tone === 'info' ? 'bg-slate-800' : 'bg-[#1E293B]');
+          toastHtml =
+            '<div id="toast-container" class="no-print pointer-events-none absolute left-4 right-4 top-3 z-[70] flex justify-center">' +
+              '<div class="flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-medium text-white shadow-lg ' + tBg + '">' +
+                '<i data-lucide="check" class="h-3.5 w-3.5 shrink-0 text-[#00D2A8]"></i>' +
+                '<span>' + escapeHtml(state.toast.message) + '</span>' +
+              '</div>' +
+            '</div>';
+        } else {
+          toastHtml = '<div id="toast-container"></div>';
+        }
+
+        var bodyHtml = '';
+        if (state.screen === 'P-01') {
+          bodyHtml = renderSplash();
+        } else if (state.screen === 'P-02') {
+          bodyHtml = renderLogin();
+        } else {
+          var showSeparateHeader = ['P-04', 'P-06', 'P-07'].indexOf(state.screen) !== -1;
+          var showNav = ['P-03', 'P-04', 'P-06', 'P-07'].indexOf(state.screen) !== -1;
+          var showPeriodFooter = ['P-08', 'P-09'].indexOf(state.screen) !== -1;
+          var screenHtml = '';
+
+          if (state.screen === 'P-03') screenHtml = renderHome();
+          else if (state.screen === 'P-04') screenHtml = renderMitraList();
+          else if (state.screen === 'P-05') screenHtml = renderMitraDetail();
+          else if (state.screen === 'P-06') screenHtml = renderStok();
+          else if (state.screen === 'P-07') screenHtml = renderTagihan();
+          else if (state.screen === 'P-08') screenHtml = renderPeriodDraft();
+          else if (state.screen === 'P-09') screenHtml = renderPeriodFinalOrLunas();
+          else if (state.screen === 'P-10') screenHtml = renderInvoicePreview();
+          else if (state.screen === 'P-11') screenHtml = renderProfile();
+
+          var headerHtml = state.screen === 'P-03'
+            ? renderHomeHeader()
+            : (showSeparateHeader ? renderHeader() : '');
+
+          bodyHtml =
+            headerHtml +
+            '<div id="phone-scroll" class="no-scrollbar flex-1 overflow-y-auto overscroll-y-contain pb-6">' + screenHtml + '</div>' +
+            (showPeriodFooter ? renderPeriodStickyFooter() : '') +
+            (showNav ? renderBottomNav() : '');
+        }
+
+        phone.innerHTML = toastHtml + bodyHtml + renderOverlay();
+
+        if (state.screen === 'P-03') {
+          var homeTopBar = document.getElementById('home-top-bar');
+          var phoneScroll = document.getElementById('phone-scroll');
+          if (homeTopBar && phoneScroll) {
+            var syncHomeHeaderShadow = function () {
+              if (phoneScroll.scrollTop > 8) {
+                homeTopBar.classList.add('shadow-[0_4px_14px_rgba(15,23,42,0.16)]');
+              } else {
+                homeTopBar.classList.remove('shadow-[0_4px_14px_rgba(15,23,42,0.16)]');
+              }
+            };
+            phoneScroll.addEventListener('scroll', syncHomeHeaderShadow, { passive: true });
+            syncHomeHeaderShadow();
+          }
+        }
+
+        if (window.lucide) {
+          window.lucide.createIcons();
+        }
+        scheduleSplashIfNeeded();
+      }
+
+      window.KM = {
+        resetDemo: function () {
+          state.data = createInitialData();
+          state.activeSheet = null;
+          state.confirmCancelReturId = null;
+          state.sheetError = '';
+          state.selectedMitraId = null;
+          state.selectedPeriodId = null;
+          state.mitraSearch = '';
+          state.stokChip = 'Semua';
+          state.tagihanChip = 'Semua';
+          state.advancedFilter = { mitraId: 'ALL', status: 'ALL', startDate: '', endDate: '' };
+          state.screen = 'P-03';
+          showToast('Data demo berhasil direset ke kondisi awal.');
+        },
+
+        loadEmptyState: function () {
+          state.data = createEmptyData();
+          state.role = 'owner';
+          state.activeSheet = null;
+          state.confirmCancelReturId = null;
+          state.sheetError = '';
+          state.selectedMitraId = null;
+          state.selectedPeriodId = null;
+          state.mitraSearch = '';
+          state.stokChip = 'Semua';
+          state.tagihanChip = 'Semua';
+          state.advancedFilter = { mitraId: 'ALL', status: 'ALL', startDate: '', endDate: '' };
+          state.screen = 'P-03';
+          showToast('Empty state dimuat (hari pertama bisnis).', 'info');
+        },
+
+        switchRole: function (nextRole) {
+          if (nextRole === 'mitra' && !state.data.mitras.some(function (m) { return m.id === MITRA_DEMO_ID; })) {
+            showToast('Mitra demo belum tersedia pada Empty State. Reset Data Demo terlebih dahulu.', 'error');
+            return;
+          }
+          state.role = nextRole;
+          state.activeSheet = null;
+          state.confirmCancelReturId = null;
+          state.sheetError = '';
+          state.selectedMitraId = null;
+          state.selectedPeriodId = null;
+          state.advancedFilter = { mitraId: 'ALL', status: 'ALL', startDate: '', endDate: '' };
+          state.screen = 'P-03';
+          showToast(
+            nextRole === 'mitra'
+              ? 'Mode Mitra (Toko Oleh-Oleh Maju • Lihat Saja) aktif.'
+              : 'Mode Pemilik Usaha aktif.',
+            'info'
+          );
+        },
+
+        shortcut: function (targetScreen) {
+          state.activeSheet = null;
+          state.confirmCancelReturId = null;
+          state.sheetError = '';
+          state.screen = targetScreen;
+          render();
+        },
+
+        goScreen: function (targetScreen) {
+          state.activeSheet = null;
+          state.confirmCancelReturId = null;
+          state.sheetError = '';
+          state.screen = targetScreen;
+          render();
+        },
+
+        togglePassword: function () {
+          state.showPassword = !state.showPassword;
+          var input = document.getElementById('login-password');
+          if (input) input.type = state.showPassword ? 'text' : 'password';
+          render();
+        },
+
+        submitLogin: function (e) {
+          e.preventDefault();
+          var email = (document.getElementById('login-email').value || '').trim();
+          var pass = (document.getElementById('login-password').value || '').trim();
+          if (!email || !pass) {
+            state.loginError = 'Masukkan email dan kata sandi terlebih dahulu.';
+            render();
+            return;
+          }
+          state.loginError = '';
+          var isMitraEmail = email.toLowerCase().indexOf('mitra') !== -1 || email.toLowerCase().indexOf('maju') !== -1;
+          this.demoLogin(isMitraEmail ? 'mitra' : 'owner');
+        },
+
+        demoLogin: function (selectedRole) {
+          if (selectedRole === 'mitra' && !state.data.mitras.some(function (m) { return m.id === MITRA_DEMO_ID; })) {
+            showToast('Reset Data Demo terlebih dahulu untuk login sebagai Mitra.', 'error');
+            return;
+          }
+          state.loginError = '';
+          state.role = selectedRole;
+          state.screen = 'P-03';
+          render();
+        },
+
+        logout: function () {
+          state.activeSheet = null;
+          state.confirmCancelReturId = null;
+          state.sheetError = '';
+          state.screen = 'P-02';
+          render();
+        },
+
+        onMitraSearch: function (val) {
+          state.mitraSearch = val;
+          var container = document.getElementById('mitra-list-container');
+          if (container) {
+            container.innerHTML = buildMitraListHtml();
+            if (window.lucide) window.lucide.createIcons();
+          }
+        },
+
+        openMitraDetail: function (mitraId) {
+          state.selectedMitraId = mitraId;
+          state.screen = 'P-05';
+          render();
+        },
+
+        setStokChip: function (chip) {
+          state.stokChip = chip;
+          render();
+        },
+
+        setTagihanChip: function (chip) {
+          state.tagihanChip = chip;
+          render();
+        },
+
+        openPeriodDetail: function (periodId) {
+          var per = state.data.periods.find(function (p) { return p.id === periodId; });
+          if (!per) return;
+          state.selectedPeriodId = per.id;
+          state.screen = per.status === 'DRAF' ? 'P-08' : 'P-09';
+          render();
+        },
+
+        openInvoicePreview: function (periodId) {
+          state.selectedPeriodId = periodId;
+          state.prevScreenBeforePrint = state.screen;
+          state.screen = 'P-10';
+          render();
+        },
+
+        quickTitip: function () {
+          if (state.data.mitras.length === 0) {
+            this.openSheet('O-01', { mode: 'add' });
+          } else {
+            this.openSheet('O-02', { mode: 'titip' });
+          }
+        },
+
+        quickTitipFromStok: function () {
+          if (state.data.mitras.length === 0) {
+            showToast('Tambahkan mitra terlebih dahulu sebelum menitipkan barang.', 'error');
+            return;
+          }
+          this.openSheet('O-02', { mode: 'titip' });
+        },
+
+        openSheet: function (type, opts) {
+          state.sheetError = '';
+          state.confirmCancelReturId = null;
+          state.activeSheet = Object.assign({ type: type }, opts || {});
+          render();
+        },
+
+        closeSheet: function () {
+          state.activeSheet = null;
+          state.confirmCancelReturId = null;
+          state.sheetError = '';
+          render();
+        },
+
+        askDeleteRetur: function (returId) {
+          state.confirmCancelReturId = returId;
+          render();
+        },
+
+        cancelConfirmRetur: function () {
+          state.confirmCancelReturId = null;
+          render();
+        },
+
+        confirmDeleteRetur: function (returId) {
+          var target = state.data.returs.find(function (r) { return r.id === returId; });
+          if (!target) return;
+          state.data.returs = state.data.returs.filter(function (r) { return r.id !== returId; });
+          state.confirmCancelReturId = null;
+          showToast('Catatan retur ' + target.qty + ' bungkus dibatalkan & stok dikembalikan.');
+        },
+
+        onSaleMitraChange: function (mitraId) {
+          state.sheetError = '';
+          state.activeSheet.mitraId = mitraId;
+          var firstProd = state.data.products.find(function (p) { return p.mitraId === mitraId; });
+          state.activeSheet.productId = firstProd ? firstProd.id : '';
+          render();
+        },
+
+        onSaleProductChange: function (productId) {
+          state.sheetError = '';
+          state.activeSheet.productId = productId;
+          render();
+        },
+
+        submitO01: function (e) {
+          e.preventDefault();
+          var sheet = state.activeSheet;
+          var rate = Number(document.getElementById('o01-rate').value);
+          if (isNaN(rate) || rate < 0 || rate > 100) {
+            state.sheetError = 'Tarif komisi harus di antara 0% sampai 100%.';
+            render();
+            return;
+          }
+          if (sheet.mode === 'editRate') {
+            state.data.mitras = state.data.mitras.map(function (m) {
+              return m.id === sheet.mitraId ? Object.assign({}, m, { commissionRate: rate }) : m;
+            });
+            state.activeSheet = null;
+            state.sheetError = '';
+            showToast('Tarif komisi baru disimpan (hanya berlaku untuk transaksi baru).');
+            return;
+          }
+          var name = (document.getElementById('o01-name').value || '').trim();
+          var contact = (document.getElementById('o01-contact').value || '').trim();
+          var address = (document.getElementById('o01-address').value || '').trim();
+          if (!name || !contact || !address) {
+            state.sheetError = 'Lengkapi nama toko, kontak, dan alamat mitra.';
+            render();
+            return;
+          }
+          if (sheet.mode === 'editMitra') {
+            state.data.mitras = state.data.mitras.map(function (m) {
+              return m.id === sheet.mitraId
+                ? Object.assign({}, m, { name: name, contact: contact, address: address, commissionRate: rate })
+                : m;
+            });
+            state.activeSheet = null;
+            state.sheetError = '';
+            showToast('Data mitra "' + name + '" diperbarui.');
+            return;
+          }
+          var newMitra = {
+            id: generateId('m'),
+            name: name,
+            contact: contact,
+            address: address,
+            commissionRate: rate
+          };
+          state.data.mitras.push(newMitra);
+          state.activeSheet = null;
+          state.sheetError = '';
+          showToast('Mitra "' + newMitra.name + '" ditambahkan.');
+        },
+
+        submitO09: function (e) {
+          e.preventDefault();
+          var sheet = state.activeSheet;
+          var name = (document.getElementById('o09-name').value || '').trim();
+          var price = Number(document.getElementById('o09-price').value);
+          if (!name) {
+            state.sheetError = 'Nama barang tidak boleh kosong.';
+            render();
+            return;
+          }
+          if (!price || price <= 0) {
+            state.sheetError = 'Harga satuan master harus lebih dari Rp 0.';
+            render();
+            return;
+          }
+          state.data.products = state.data.products.map(function (p) {
+            return p.id === sheet.productId
+              ? Object.assign({}, p, { name: name, hargaSatuan: price })
+              : p;
+          });
+          state.activeSheet = null;
+          state.sheetError = '';
+          showToast('Barang "' + name + '" diperbarui (transaksi lama tetap aman).');
+        },
+
+        submitO02: function (e) {
+          e.preventDefault();
+          var sheet = state.activeSheet;
+          var tanggal = document.getElementById('o02-date').value;
+          var qty = Number(document.getElementById('o02-qty').value);
+
+          if (sheet.mode === 'retur') {
+            var prod = state.data.products.find(function (p) { return p.id === sheet.productId; });
+            if (!prod) return;
+            var stats = getProductStats(prod.id);
+            if (!qty || qty <= 0) {
+              state.sheetError = 'Jumlah retur harus lebih dari 0 bungkus.';
+              render();
+              return;
+            }
+            if (qty > stats.sisa) {
+              state.sheetError = 'Jumlah retur melebihi sisa stok saat ini.';
+              render();
+              return;
+            }
+            var alasan = (document.getElementById('o02-reason').value || '').trim();
+            state.data.returs.push({
+              id: generateId('r'),
+              productId: prod.id,
+              mitraId: prod.mitraId,
+              qty: qty,
+              tanggal: tanggal,
+              alasan: alasan
+            });
+            state.activeSheet = null;
+            state.sheetError = '';
+            showToast('Retur ' + qty + ' bungkus "' + prod.name + '" dicatat.');
+            return;
+          }
+
+          var mitraId = document.getElementById('o02-mitra').value;
+          var name = (document.getElementById('o02-name').value || '').trim();
+          var price = Number(document.getElementById('o02-price').value);
+          if (!mitraId || !name) {
+            state.sheetError = 'Pilih mitra dan isi nama produk camilan.';
+            render();
+            return;
+          }
+          if (!price || price <= 0 || !qty || qty <= 0) {
+            state.sheetError = 'Harga satuan dan jumlah titip harus lebih dari 0.';
+            render();
+            return;
+          }
+          state.data.products.push({
+            id: generateId('p'),
+            mitraId: mitraId,
+            name: name,
+            hargaSatuan: price,
+            stokTitip: qty,
+            tanggalTitip: tanggal
+          });
+          state.activeSheet = null;
+          state.sheetError = '';
+          showToast('Penitipan ' + qty + ' bungkus "' + name + '" dicatat.');
+        },
+
+        submitO03: function (e) {
+          e.preventDefault();
+          var mitraId = document.getElementById('o03-mitra').value;
+          var prodEl = document.getElementById('o03-product');
+          var productId = prodEl ? prodEl.value : '';
+          var qty = Number(document.getElementById('o03-qty').value);
+          var tanggal = document.getElementById('o03-date').value;
+
+          var mitra = state.data.mitras.find(function (m) { return m.id === mitraId; });
+          var prod = state.data.products.find(function (p) { return p.id === productId && p.mitraId === mitraId; });
+          if (!mitra || !prod) {
+            state.sheetError = 'Pilih mitra dan produk terlebih dahulu.';
+            render();
+            return;
+          }
+          if (!qty || qty <= 0) {
+            state.sheetError = 'Jumlah terjual harus lebih dari 0 bungkus.';
+            render();
+            return;
+          }
+          var stats = getProductStats(prod.id);
+          if (qty > stats.sisa) {
+            state.sheetError = 'Stok tidak mencukupi. Sisa stok saat ini: ' + stats.sisa + ' bungkus.';
+            render();
+            return;
+          }
+          if (checkLockedPeriodForDate(mitraId, tanggal)) {
+            state.sheetError = 'Tanggal masuk periode FINAL/LUNAS yang sudah terkunci.';
+            render();
+            return;
+          }
+          state.data.transactions.push({
+            id: generateId('t'),
+            mitraId: mitraId,
+            productId: prod.id,
+            tanggal: tanggal,
+            qty: qty,
+            hargaSatuanSnapshot: prod.hargaSatuan,
+            tarifKomisiSnapshot: mitra.commissionRate
+          });
+          state.activeSheet = null;
+          state.sheetError = '';
+          showToast('Penjualan ' + qty + ' bungkus "' + prod.name + '" tersimpan.');
+        },
+
+        deleteDraftTx: function (txId) {
+          var tx = state.data.transactions.find(function (t) { return t.id === txId; });
+          if (!tx) return;
+          if (checkLockedPeriodForDate(tx.mitraId, tx.tanggal)) {
+            showToast('Transaksi pada periode terkunci tidak dapat dibatalkan.', 'error');
+            return;
+          }
+          state.data.transactions = state.data.transactions.filter(function (t) { return t.id !== txId; });
+          showToast('Transaksi dibatalkan dan stok produk dikembalikan.');
+        },
+
+        submitO04: function (e) {
+          e.preventDefault();
+          var mitraId = document.getElementById('o04-mitra').value;
+          var startDate = document.getElementById('o04-start').value;
+          var endDate = document.getElementById('o04-end').value;
+          var customLabel = (document.getElementById('o04-label').value || '').trim();
+
+          if (!mitraId || !startDate || !endDate) {
+            state.sheetError = 'Lengkapi mitra, tanggal mulai, dan tanggal selesai.';
+            render();
+            return;
+          }
+          if (endDate < startDate) {
+            state.sheetError = 'Tanggal selesai tidak boleh lebih awal dari tanggal mulai.';
+            render();
+            return;
+          }
+          var overlap = state.data.periods.some(function (p) {
+            return p.mitraId === mitraId && startDate <= p.endDate && endDate >= p.startDate;
+          });
+          if (overlap) {
+            state.sheetError = 'Rentang tanggal tumpang tindih dengan periode lain.';
+            render();
+            return;
+          }
+          var hasTx = state.data.transactions.some(function (t) {
+            return t.mitraId === mitraId && t.tanggal >= startDate && t.tanggal <= endDate;
+          });
+          if (!hasTx) {
+            state.sheetError = 'Tidak ada transaksi penjualan di rentang tanggal ini.';
+            render();
+            return;
+          }
+          var newPeriod = {
+            id: generateId('per'),
+            mitraId: mitraId,
+            label: customLabel || formatPeriodAutoLabel(startDate, endDate),
+            startDate: startDate,
+            endDate: endDate,
+            status: 'DRAF'
+          };
+          state.data.periods.unshift(newPeriod);
+          state.activeSheet = null;
+          state.sheetError = '';
+          state.selectedPeriodId = newPeriod.id;
+          state.screen = 'P-08';
+          showToast('Periode Draf "' + newPeriod.label + '" berhasil dibuat.');
+        },
+
+        confirmFinalize: function (periodId) {
+          state.data.periods = state.data.periods.map(function (p) {
+            return p.id === periodId ? Object.assign({}, p, { status: 'FINAL' }) : p;
+          });
+          state.activeSheet = null;
+          state.sheetError = '';
+          state.selectedPeriodId = periodId;
+          state.screen = 'P-09';
+          showToast('Periode dikunci menjadi FINAL.');
+        },
+
+        fillFullPayment: function (sisa, label) {
+          var amtInput = document.getElementById('o06-amount');
+          var noteInput = document.getElementById('o06-note');
+          var errBox = document.getElementById('sheet-error-box');
+          if (amtInput) amtInput.value = String(sisa);
+          if (noteInput) noteInput.value = 'Transfer BCA - Pelunasan ' + label;
+          if (errBox) errBox.innerHTML = '';
+          state.sheetError = '';
+        },
+
+        submitO06: function (e) {
+          e.preventDefault();
+          var periodId = state.activeSheet.periodId;
+          var period = state.data.periods.find(function (p) { return p.id === periodId; });
+          if (!period) return;
+          var sum = getPeriodSummary(period);
+          var amount = Math.round(Number(document.getElementById('o06-amount').value));
+          var tanggal = document.getElementById('o06-date').value;
+          var note = (document.getElementById('o06-note').value || '').trim() || 'Setoran pembayaran tagihan';
+
+          if (!amount || amount <= 0) {
+            state.sheetError = 'Nominal pembayaran harus lebih dari Rp 0.';
+            render();
+            return;
+          }
+          if (amount > sum.sisaTagihan) {
+            state.sheetError = 'Nominal pembayaran melebihi sisa tagihan.';
+            render();
+            return;
+          }
+          state.data.payments.push({
+            id: generateId('pay'),
+            periodId: periodId,
+            tanggal: tanggal,
+            amount: amount,
+            note: note
+          });
+          var isNowLunas = (sum.totalDibayar + amount) >= sum.tagihanBersih;
+          state.data.periods = state.data.periods.map(function (p) {
+            return p.id === periodId ? Object.assign({}, p, { status: isNowLunas ? 'LUNAS' : 'FINAL' }) : p;
+          });
+          state.activeSheet = null;
+          state.sheetError = '';
+          showToast(
+            isNowLunas
+              ? 'Pembayaran dicatat — Tagihan resmi LUNAS 100%!'
+              : 'Setoran ' + formatRupiah(amount) + ' berhasil dicatat.'
+          );
+        },
+
+        applyFilter: function () {
+          var mEl = document.getElementById('o07-mitra');
+          var sEl = document.getElementById('o07-start');
+          var eEl = document.getElementById('o07-end');
+          state.advancedFilter = {
+            mitraId: mEl ? mEl.value : 'ALL',
+            status: state.advancedFilter.status,
+            startDate: sEl ? sEl.value : '',
+            endDate: eEl ? eEl.value : ''
+          };
+          state.activeSheet = null;
+          showToast('Filter diterapkan.');
+        },
+
+        resetFilter: function () {
+          state.advancedFilter = { mitraId: 'ALL', status: 'ALL', startDate: '', endDate: '' };
+          state.activeSheet = null;
+          showToast('Filter direset.');
+        },
+
+        saveProfile: function (e) {
+          e.preventDefault();
+          var name = (document.getElementById('prof-name').value || '').trim();
+          var ownerName = (document.getElementById('prof-owner').value || '').trim();
+          var email = (document.getElementById('prof-email').value || '').trim();
+          var bankAccount = (document.getElementById('prof-bank').value || '').trim();
+          if (!name || !bankAccount) {
+            showToast('Nama usaha dan rekening tidak boleh kosong.', 'error');
+            return;
+          }
+          state.data.businessProfile = {
+            name: name,
+            ownerName: ownerName || state.data.businessProfile.ownerName,
+            email: email || state.data.businessProfile.email,
+            bankAccount: bankAccount
+          };
+          showToast('Profil usaha & rekening berhasil diperbarui.');
+        },
+
+        copyWhatsApp: function (periodId) {
+          var period = state.data.periods.find(function (p) { return p.id === periodId; });
+          if (!period) return;
+          var mitra = state.data.mitras.find(function (m) { return m.id === period.mitraId; });
+          var sum = getPeriodSummary(period);
+          var bp = state.data.businessProfile;
+
+          var lines = [
+            '*BUKTI TAGIHAN KONSINYASI*',
+            bp.name,
+            'Mitra: ' + (mitra ? mitra.name : '-'),
+            'Periode: ' + period.label + ' (' + formatDate(period.startDate) + ' – ' + formatDate(period.endDate) + ')',
+            'Status: ' + period.status,
+            '',
+            '*Rincian Penjualan:*'
+          ];
+          sum.txs.forEach(function (t) {
+            var prod = state.data.products.find(function (p) { return p.id === t.productId; });
+            lines.push('• ' + formatDate(t.tanggal) + ' | ' + (prod ? prod.name : 'Produk') + ': ' + t.qty + ' bks × ' + formatRupiah(t.hargaSatuanSnapshot) + ' = ' + formatRupiah(t.qty * t.hargaSatuanSnapshot));
+          });
+          lines.push('');
+          lines.push('Penjualan Kotor: ' + formatRupiah(sum.penjualanKotor));
+          lines.push('Komisi Mitra: - ' + formatRupiah(sum.komisiMitra));
+          lines.push('*Tagihan Bersih: ' + formatRupiah(sum.tagihanBersih) + '*');
+          lines.push('Sudah Dibayar: ' + formatRupiah(sum.totalDibayar));
+          lines.push('*Sisa Tagihan: ' + formatRupiah(sum.sisaTagihan) + '*');
+          lines.push('');
+          lines.push('Rekening Transfer: ' + bp.bankAccount);
+
+          var text = lines.join('\n');
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).catch(function () {});
+          } else {
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch (err) {}
+            document.body.removeChild(ta);
+          }
+          showToast('Ringkasan WhatsApp berhasil disalin ke clipboard.');
+        }
+      };
+
+      render();
+    })();
+  </script>
+</body>
+</html>
